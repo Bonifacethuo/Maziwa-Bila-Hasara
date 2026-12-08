@@ -77,6 +77,14 @@ body{background:var(--oat)}
 }
 
 
+/* Review actual saved records and staged backups before replacing data. */
+.device-overview{margin-bottom:22px}.device-overview h2{margin-top:9px}.device-counts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:20px 0 0}
+.device-counts>div{min-width:0;border:1px solid #dce5d5;border-radius:9px;padding:14px;background:#f3f6ee}.device-counts dt{display:flex;align-items:flex-start;gap:7px;font-size:11px;color:#526b50;line-height:1.5}.device-counts dt .ui-icon{width:18px;height:18px;flex:none}.device-counts dd{font-family:Georgia,serif;font-size:27px;line-height:1.4;color:#163f32;margin:12px 0 0}.device-counts>div:first-child dd{font-size:22px}
+.restore-status{font-size:12px;line-height:1.7;color:#526b50}.restore-status:empty{display:none}.restore-preview{border:1px solid #d9c49c;border-radius:10px;background:#fffaf0;padding:18px;margin:18px 0 22px;min-width:0}.restore-preview h3{font-family:Georgia,serif;font-size:24px;font-weight:400;line-height:1.35;margin:0;color:#204a35}.restore-preview h3:focus-visible{outline:2px solid #b8832f;outline-offset:4px}.restore-filename{font-size:12px;line-height:1.6;color:#5f6c50;overflow-wrap:anywhere;margin:9px 0 17px}
+.restore-preview table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:12px;line-height:1.6;color:#34543c}.restore-preview th,.restore-preview td{padding:11px 5px;border-bottom:1px solid #e2d9c4;vertical-align:top;overflow-wrap:anywhere;text-align:left}.restore-preview thead th{font-size:11px;color:#5d6a50}.restore-preview th:first-child{width:48%}.restore-preview tbody th{font-weight:500}.restore-preview td{font-weight:650}.restore-effect{font-size:12px;line-height:1.75;color:#785a30;margin:17px 0}.restore-actions{display:flex;flex-wrap:wrap;gap:9px}.restore-actions .button{min-height:44px;white-space:normal;font-size:12px;line-height:1.5;text-align:left}.restore-preview~.button{margin-top:4px}#cancel-restore.text-button{min-height:44px;white-space:normal;line-height:1.5}#restore-file{max-width:100%;min-width:0}
+@media(max-width:1000px){.device-counts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.device-counts{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.device-counts>div{padding:12px}.device-counts>div:first-child{grid-column:1/-1}.device-counts dd{font-size:25px}.device-overview{margin-bottom:18px}.restore-preview{padding:13px}.restore-preview table{font-size:11px}.restore-preview h3{font-size:23px}.restore-actions{flex-direction:column}.restore-actions .button{width:100%;justify-content:center;text-align:center}}
+
 /* Farmer dashboard and optional device-local profile. */
 .farm-profile-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;min-width:44px;padding:9px 12px;border:1px solid #d6dfd0;border-radius:9px;background:#fffefb;color:#254d38;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
 .farm-profile-button .ui-icon{width:19px;height:19px}.farm-profile-button:hover,.farm-profile-button[aria-current="page"]{background:#eaf0e2;border-color:#a4b899}
@@ -120,5 +128,6 @@ body{background:var(--oat)}
 .filtered-totals>div{padding:14px;border:1px solid #e1e7dd;background:#f3f6ef;border-radius:9px}.filtered-totals>div:last-child{background:#fcf1e9}
 .filtered-totals dt{font-size:11px;line-height:1.5;color:#526b52}.filtered-totals dd{font-family:Georgia,serif;font-size:25px;color:#173e32;margin:9px 0 0}
 @media(max-width:600px){.filter-date-pair{grid-template-columns:1fr;gap:0}.delivery-filters{padding:15px}.filter-buttons .button{font-size:11px}.filtered-totals>div{padding:11px}.filtered-totals dd{font-size:23px}}
+
 
 

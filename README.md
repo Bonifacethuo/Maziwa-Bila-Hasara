@@ -95,3 +95,11 @@ Open **My farm** in the top bar, or **Set up my farm** on Home, to record the fa
 Details are stored in the same validated local register as farm records, not published to GitHub or sent to collectors. JSON backups include the profile; CSV export adds a separate profile file with the existing formula-injection protection. Existing v1 records load without a migration write. Restoring an older backup without a profile leaves profile details blank, as explained before confirmation. Device-record deletion includes the profile.
 
 Personal details and backups are not encrypted. Anyone using this browser can read them. Use a device screen lock and keep backups private. There is no login, account verification or shared farmer directory.
+
+## Review and protect device records
+
+Data & privacy now shows actual saved profile/record counts. Choose a JSON backup to validate it and compare its counts with this device before choosing **Replace records with this backup** and confirming. Selecting a file or canceling the preview does not replace records. Navigating away cancels a pending restore. Older v1 backups remain supported, including empty farm-profile defaults.
+
+Stale-tab snapshot checks now protect device deletion and staged restores as well as ordinary saves. If another tab changes records, review the latest register after reloading; a stale preview cannot overwrite it. Failed writes keep the previous records. Recovery export/reset remains available for a matching damaged snapshot. Backups and CSV exports also check for stale state.
+
+This is a device-local farmer dashboard and data-management page. It has no server-side admin accounts or role-based access control. Keep backups private and use one editing tab at a time.

@@ -1,13 +1,15 @@
-import { createDrafts, ENTRY_FORMS } from './drafts.js?v=9';
-import { fieldMarkup, focusView } from './accessibility.js?v=9';
-import { mountCarousel } from './carousel.js?v=9';
-import { PROFILE_LIMITS, validateProfile, hasProfile, filterDeliveries, collectionSummary, STORAGE_KEY, emptyState, readState, saveState, commitState, parseBackup, MAX_BACKUP_BYTES, todayLocal, validDate, treatmentStatus, animalStatus, formatDate, totalLitres, toCsv } from './domain.js?v=9';
+import { prepareRestore, recordCounts } from './backup.js?v=10';
+import { createDrafts, ENTRY_FORMS } from './drafts.js?v=10';
+import { fieldMarkup, focusView } from './accessibility.js?v=10';
+import { mountCarousel } from './carousel.js?v=10';
+import { StorageConflictError, assertSnapshot, PROFILE_LIMITS, validateProfile, hasProfile, filterDeliveries, collectionSummary, STORAGE_KEY, emptyState, readState, saveState, commitState, parseBackup, MAX_BACKUP_BYTES, todayLocal, validDate, treatmentStatus, animalStatus, formatDate, totalLitres, toCsv } from './domain.js?v=10';
 
 let storage, storageIssue = false, savedRaw = null;
 let state = emptyState();
 try { storage = window.localStorage; savedRaw = storage.getItem(STORAGE_KEY); state = readState(storage); } catch { storageIssue = true; }
 const drafts = createDrafts();
 const entryForm = () => document.querySelector(Object.keys(ENTRY_FORMS).map(id=>'#'+id).join(','));
+let pendingRestore=null, restoreLoading=false, restoreRequest=0;
 let view = 'home';
 let deliveryFilters = {from:'',to:'',status:'all'};
 let offlineReady = false;
@@ -26,6 +28,8 @@ const icon = name => `<svg class="ui-icon" width="24" height="24" viewBox="0 0 2
 
 const copy = {
   en: {
+    deviceOverview:'Device record overview', deviceOverviewHint:'Counts reflect saved records in this browser. Complete backups include farm details.', countsUnavailable:'Record counts are unavailable until the storage issue is resolved.', profileCount:'Farm details', checksCount:'Preparation checks', reviewBackup:'Review this backup', currentRecords:'On device', incomingRecords:'In backup', recordType:'Record type', replaceBackup:'Replace records with this backup', cancelRestore:'Cancel restore', restoreReading:'Reading and validating the backup…', restoreReady:'Backup checked. Review the counts before replacing records.', restoreEffect:'Replace removes the current register and keeps only this backup. Records are not merged. Unsaved entries will be cleared.', restoreDone:'Backup restored on this device.', resetDone:'Device records and farm details deleted.', resetBlocked:'Records changed after this page loaded. Nothing was deleted. Reload to review the latest records first.', exportFailed:'Backup could not be downloaded. Your saved records were kept.',
+
     profile: 'My farm', profileEyebrow: 'FARMER DASHBOARD', profileTitle: 'A place for your farm.', profileSub: 'Keep your details together and make this workspace your own.', profileSetup: 'Set up my farm', profileEdit: 'Edit farm details', profileSave: 'Save farm details', profileForm: 'Your details', profileOptional: 'All fields are optional. Add only what you want to keep on this device.', farmerName: 'Farmer name', farmName: 'Farm name', phone: 'Phone number', county: 'County', locality: 'Town / village', collectionPoint: 'Usual collection point', phoneHelp: 'Use 7–15 digits. A leading +, spaces, brackets and hyphens are allowed.', profileInvalid: 'Check your details. For a phone number, use 7–15 digits with an optional leading +, spaces, brackets or hyphens.', profileSavedTitle: 'Saved farm details', profileEmpty: 'No farm details saved yet.', profileNotSet: 'Not provided', profilePrivacyTitle: 'Private to this browser', profilePrivacy: 'Details are saved on this device, not sent to a server or collector. They are not encrypted and anyone using this browser can read them. Keep your backup private.', profileBackup: 'Back up farm details', profileHomeTitle: 'Make this space yours.', profileHomeHint: 'Add your farm details, then manage your herd and collection records here.', profileHomeSaved: 'Your farm details are saved on this device.', profileDevice: 'Saved on this device', profileDraftHint: 'Switch sections or language without losing your edits. Save farm details before closing or reloading.', profileDiscard: 'Discard unsaved edits', profileDiscardConfirm: 'Discard these unsaved edits? Your saved farm details will be kept.',
 
     resumeTitle: 'Pick up where you left off.', resumeEyebrow: 'UNFINISHED ENTRIES', resumeHint: 'These entries are not saved yet. Continue an entry below.', draftHint: 'Your entry stays here when you switch sections or language. Save before closing or reloading this page.', discardDraft: 'Clear unfinished entry', discardConfirm: 'Clear this unfinished entry? Your saved farm records will be kept.',
@@ -33,7 +37,7 @@ const copy = {
     navHome: 'Home', navAnimals: 'Herd', navTreatments: 'Care', navCheck: 'Check', navDeliveries: 'Milk', navData: 'Data',
     topReasons: 'Up to three leading reasons by rejected litres. View all deliveries for the full record.',
     dailyTitle: 'Today’s collection', dailyEyebrow: 'YOUR NEXT STEP', recentWeek: 'Last seven days', weekNote: 'From your saved collection results. Reasons are reported by you, not independently verified.', noWeek: 'No collection results in this period. Record a result after the collector tests your milk.', noRejections: 'No rejected deliveries recorded in this period.', reasonsTitle: 'Reasons entered for rejected milk', reasonCount: 'deliveries', todayResults: 'Results recorded today', checkMissing: 'No preparation check today', checkFollowup: 'Latest check needs follow-up', checkRecorded: 'Preparation check recorded', currentReminders: 'Animals needing vet follow-up', nextAnimal: 'Start with your herd record.', nextTreatment: 'Review treatment reminders before collection.', nextCheck: 'Record your preparation before leaving.', nextFollowup: 'Follow up on the latest preparation check.', nextDelivery: 'Record the collector’s actual result.', reviewResults: 'Review today’s collection results.', noClearance: 'A recorded check is not clearance to sell milk. Follow vet instructions and collection-point testing.',
-    data: 'Data & privacy', dataTitle: 'Keep control of your records.', dataSub: 'Records stay in this browser and are not encrypted. Anyone using this browser can read them. Use a device screen lock and keep backups private.', jsonExport: 'Download complete backup', restore: 'Restore JSON backup', restoreHint: 'Choose an app backup (up to 2 MB). Restore replaces all records and farm details after confirmation. Older backups without a profile leave farm details blank.', reset: 'Delete device records', resetConfirm: 'Delete all farm records and farm details from this browser? Download a backup first. This cannot be undone.', restoreConfirm: 'Replace all records and farm details with this backup? Older backups without a profile leave farm details blank.', records: 'records', storageProblem: 'Records could not be loaded, or another tab changed them. Saving is paused to protect your data. Reload this page; for damaged records, download a recovery copy in Data & privacy before resetting.', saveFailed: 'Not saved. Storage is full, blocked, or changed in another tab. Your form has been kept.', badBackup: 'Backup rejected. Choose a valid app backup under 2 MB. Current records were kept.', recovery: 'Download recovery copy', deleteConfirm: 'Delete this animal?', online: 'Online only', offline: 'Offline ready',
+    data: 'Data & privacy', dataTitle: 'Keep control of your records.', dataSub: 'Records stay in this browser and are not encrypted. Anyone using this browser can read them. Use a device screen lock and keep backups private.', jsonExport: 'Download complete backup', restore: 'Restore JSON backup', restoreHint: 'Choose an app backup (up to 2 MB). Review the backup counts before confirming replacement of all records and farm details. Older backups without a profile leave farm details blank.', reset: 'Delete device records', resetConfirm: 'Delete all farm records and farm details from this browser? Download a backup first. This cannot be undone.', restoreConfirm: 'Replace all records and farm details with this backup? Older backups without a profile leave farm details blank.', records: 'records', storageProblem: 'Records could not be loaded, or another tab changed them. Saving is paused to protect your data. Reload this page; for damaged records, download a recovery copy in Data & privacy before resetting.', saveFailed: 'Not saved. Storage is full, blocked, or changed in another tab. Your form has been kept.', badBackup: 'Backup rejected. Choose a valid app backup under 2 MB. Current records were kept.', recovery: 'Download recovery copy', deleteConfirm: 'Delete this animal?', online: 'Online only', offline: 'Offline ready',
     youthMilkingCaption: 'Dairy farming is for your generation, too.', youthCollectionCaption: 'Young farmers. Shared ambition.', youthMilkingAlt: 'AI-created illustration of a young adult Kenyan woman hand-milking a Friesian cow while a young adult man assists in a tidy dairy shed', youthCollectionAlt: 'AI-created illustration of a young adult Kenyan man closing a milk can while a young adult woman checks a notebook beside dairy cows', aiImage: 'AI-created illustration', documentaryImage: 'Kenyan dairy photograph', galleryLabel: 'Dairy farming across generations', previousImage: 'Previous image', nextImage: 'Next image', showImage: 'Show image', pauseImages: 'Pause', playImages: 'Play', reducedImages: 'Auto-play off', imageNumber: 'Image',
     welcome: 'Your farm, in focus.', today: 'YOUR DAILY FARM COMPANION', heroTag: 'BUILT AROUND YOUR HERD', photoAlt: 'A Kenyan dairy farmer standing beside black and white cows in a farm shed', photoCaption: 'Real farms. Everyday progress.', overviewLabel: 'FARM OVERVIEW', glanceLabel: 'A SIMPLE ROUTINE', knowLabel: 'CARE IN EVERY STEP', historyLabel: 'YOUR RECORDS', photoCredits: 'Photo credits', photoNote: 'Illustrative farm photography. No affiliation or endorsement implied.', deviceTitle: 'Your farm, your records', deviceNote: 'Saved in this browser. Keep a private backup before changing devices.', workspace: 'FARM WORKSPACE', footerLine: 'Made for everyday dairy farming in Kenya.', herdLabel: 'YOUR HERD', treatmentLabel: 'TREATMENT RECORD', preparationLabel: 'BEFORE COLLECTION', resultsLabel: 'COLLECTION RESULTS', dataLabel: 'DATA & PRIVACY',
     home: 'Overview', animals: 'My animals', treatments: 'Treatment log', check: 'Before collection', deliveries: 'Milk deliveries',
@@ -62,6 +66,8 @@ const copy = {
     selected: 'Animals with treatment reminders', noResult: 'No results yet', inUse: 'An animal with linked records cannot be deleted.',
   },
   sw: {
+    deviceOverview:'Muhtasari wa kumbukumbu za kifaa', deviceOverviewHint:'Idadi hizi ni za kumbukumbu zilizohifadhiwa kwenye kivinjari hiki. Nakala kamili ina maelezo ya shamba.', countsUnavailable:'Idadi haipatikani hadi tatizo la hifadhi litatuliwe.', profileCount:'Maelezo ya shamba', checksCount:'Ukaguzi wa maandalizi', reviewBackup:'Pitia nakala hii', currentRecords:'Kwenye kifaa', incomingRecords:'Kwenye nakala', recordType:'Aina ya kumbukumbu', replaceBackup:'Badilisha kumbukumbu kwa nakala hii', cancelRestore:'Ghairi urejeshaji', restoreReading:'Nakala inasomwa na kukaguliwa…', restoreReady:'Nakala imekaguliwa. Pitia idadi kabla ya kubadilisha kumbukumbu.', restoreEffect:'Kubadilisha huondoa kumbukumbu za sasa na kuweka za nakala hii pekee. Hazitaunganishwa. Fomu ambazo hujahifadhi zitaondolewa.', restoreDone:'Nakala imerejeshwa kwenye kifaa hiki.', resetDone:'Kumbukumbu na maelezo ya shamba zimefutwa kwenye kifaa hiki.', resetBlocked:'Kumbukumbu zimebadilika tangu ukurasa huu upakiwe. Hakuna kilichofutwa. Pakia upya ili kupitia kumbukumbu za sasa.', exportFailed:'Nakala haikuweza kupakuliwa. Kumbukumbu zako zimehifadhiwa.',
+
     profile: 'Shamba langu', profileEyebrow: 'DASHIBODI YA MFUGAJI', profileTitle: 'Sehemu ya shamba lako.', profileSub: 'Weka maelezo yako pamoja ili kurahisisha shughuli za shamba.', profileSetup: 'Weka maelezo ya shamba', profileEdit: 'Hariri maelezo ya shamba', profileSave: 'Hifadhi maelezo ya shamba', profileForm: 'Maelezo yako', profileOptional: 'Sehemu zote ni za hiari. Andika tu unachotaka kuhifadhi kwenye kifaa hiki.', farmerName: 'Jina la mfugaji', farmName: 'Jina la shamba', phone: 'Nambari ya simu', county: 'Kaunti', locality: 'Mji / kijiji', collectionPoint: 'Kituo cha kawaida cha maziwa', phoneHelp: 'Tumia tarakimu 7–15. Unaweza kutumia + mwanzoni, nafasi, mabano na vistari.', profileInvalid: 'Kagua maelezo yako. Kwa simu, tumia tarakimu 7–15; unaweza kuweka + mwanzoni, nafasi, mabano na vistari.', profileSavedTitle: 'Maelezo ya shamba yaliyohifadhiwa', profileEmpty: 'Bado hakuna maelezo ya shamba yaliyohifadhiwa.', profileNotSet: 'Haijawekwa', profilePrivacyTitle: 'Kwenye kivinjari hiki pekee', profilePrivacy: 'Maelezo huhifadhiwa kwenye kifaa hiki; hayatumwi kwa seva au mkusanyaji. Hayajasimbwa fiche na mtu anayetumia kivinjari hiki anaweza kuyasoma. Linda nakala yako.', profileBackup: 'Hifadhi nakala ya maelezo', profileHomeTitle: 'Weka maelezo ya shamba lako.', profileHomeHint: 'Ongeza maelezo ya shamba, kisha simamia mifugo na kumbukumbu za maziwa hapa.', profileHomeSaved: 'Maelezo ya shamba yako yamehifadhiwa kwenye kifaa hiki.', profileDevice: 'Yamehifadhiwa kwenye kifaa hiki', profileDraftHint: 'Badili sehemu au lugha bila kupoteza mabadiliko. Hifadhi maelezo kabla ya kufunga au kupakia upya ukurasa.', profileDiscard: 'Ondoa mabadiliko ambayo hujahifadhi', profileDiscardConfirm: 'Ondoa mabadiliko haya ambayo hujahifadhi? Maelezo yaliyohifadhiwa yatabaki.',
 
     resumeTitle: 'Endelea ulipoishia.', resumeEyebrow: 'FOMU AMBAZO HUJAHIFADHI', resumeHint: 'Fomu hizi bado hazijahifadhiwa. Chagua fomu ili kuendelea.', draftHint: 'Fomu yako hubaki unapobadili sehemu au lugha. Ihifadhi kabla ya kufunga au kupakia upya ukurasa.', discardDraft: 'Futa fomu ambayo hujahifadhi', discardConfirm: 'Futa fomu hii ambayo hujahifadhi? Kumbukumbu zilizohifadhiwa zitabaki.',
@@ -69,7 +75,7 @@ const copy = {
     navHome: 'Mwanzo', navAnimals: 'Mifugo', navTreatments: 'Tiba', navCheck: 'Kagua', navDeliveries: 'Maziwa', navData: 'Data',
     topReasons: 'Hadi sababu tatu kuu kulingana na lita zilizokataliwa. Tazama matokeo yote kwa kumbukumbu kamili.',
     dailyTitle: 'Mkusanyiko wa maziwa leo', dailyEyebrow: 'HATUA INAYOFUATA', recentWeek: 'Siku saba zilizopita', weekNote: 'Kutoka kwenye matokeo uliyohifadhi. Sababu umeziandika wewe; hazijathibitishwa kwa kujitegemea.', noWeek: 'Hakuna matokeo katika kipindi hiki. Rekodi matokeo baada ya mkaguzi kupima maziwa.', noRejections: 'Hakuna maziwa yaliyokataliwa yaliyorekodiwa katika kipindi hiki.', reasonsTitle: 'Sababu zilizoandikwa za maziwa kukataliwa', reasonCount: 'uwasilishaji', todayResults: 'Matokeo yaliyorekodiwa leo', checkMissing: 'Hakuna ukaguzi wa maandalizi leo', checkFollowup: 'Ukaguzi wa mwisho unahitaji ufuatiliaji', checkRecorded: 'Ukaguzi wa maandalizi umerekodiwa', currentReminders: 'Ng’ombe wanaohitaji ufuatiliaji wa daktari', nextAnimal: 'Anza kwa kurekodi mifugo yako.', nextTreatment: 'Pitia tahadhari za matibabu kabla ya kupeleka.', nextCheck: 'Rekodi maandalizi kabla ya kuondoka.', nextFollowup: 'Fuatilia ukaguzi wa mwisho wa maandalizi.', nextDelivery: 'Rekodi matokeo halisi ya mkaguzi.', reviewResults: 'Pitia matokeo ya maziwa ya leo.', noClearance: 'Ukaguzi uliorekodiwa si ruhusa ya kuuza maziwa. Fuata maelekezo ya daktari na vipimo vya kituo.',
-    data: 'Data na faragha', dataTitle: 'Dhibiti kumbukumbu zako.', dataSub: 'Kumbukumbu hubaki kwenye kivinjari hiki bila usimbaji fiche. Mtu anayetumia kivinjari hiki anaweza kuzisoma. Funga skrini ya kifaa na linda nakala zako.', jsonExport: 'Pakua nakala kamili', restore: 'Rejesha nakala ya JSON', restoreHint: 'Chagua nakala ya programu hii (hadi MB 2). Hubadilisha kumbukumbu na maelezo ya shamba baada ya uthibitisho. Nakala za zamani bila maelezo ya shamba huyaacha tupu.', reset: 'Futa kumbukumbu za kifaa', resetConfirm: 'Futa kumbukumbu zote na maelezo ya shamba kwenye kivinjari hiki? Pakua nakala kwanza. Huwezi kutengua hatua hii.', restoreConfirm: 'Badilisha kumbukumbu na maelezo ya shamba kwa nakala hii? Nakala za zamani bila maelezo ya shamba huyaacha tupu.', records: 'kumbukumbu', storageProblem: 'Kumbukumbu hazikupakiwa au zimebadilishwa kwenye kichupo kingine. Uhifadhi umesitishwa kulinda data. Pakia ukurasa tena; data iliyoharibika, pakua nakala ya urejeshaji kabla ya kufuta.', saveFailed: 'Haijahifadhiwa. Hifadhi imejaa, imezuiwa au imebadilishwa kwenye kichupo kingine. Fomu yako imebaki.', badBackup: 'Nakala imekataliwa. Chagua nakala halali ya programu chini ya MB 2. Data iliyopo imehifadhiwa.', recovery: 'Pakua nakala ya urejeshaji', deleteConfirm: 'Futa ng’ombe huyu?', online: 'Mtandaoni pekee', offline: 'Tayari bila mtandao',
+    data: 'Data na faragha', dataTitle: 'Dhibiti kumbukumbu zako.', dataSub: 'Kumbukumbu hubaki kwenye kivinjari hiki bila usimbaji fiche. Mtu anayetumia kivinjari hiki anaweza kuzisoma. Funga skrini ya kifaa na linda nakala zako.', jsonExport: 'Pakua nakala kamili', restore: 'Rejesha nakala ya JSON', restoreHint: 'Chagua nakala ya programu hii (hadi MB 2). Pitia idadi kwenye nakala kabla ya kuthibitisha kubadilisha kumbukumbu na maelezo ya shamba. Nakala za zamani bila maelezo ya shamba huyaacha tupu.', reset: 'Futa kumbukumbu za kifaa', resetConfirm: 'Futa kumbukumbu zote na maelezo ya shamba kwenye kivinjari hiki? Pakua nakala kwanza. Huwezi kutengua hatua hii.', restoreConfirm: 'Badilisha kumbukumbu na maelezo ya shamba kwa nakala hii? Nakala za zamani bila maelezo ya shamba huyaacha tupu.', records: 'kumbukumbu', storageProblem: 'Kumbukumbu hazikupakiwa au zimebadilishwa kwenye kichupo kingine. Uhifadhi umesitishwa kulinda data. Pakia ukurasa tena; data iliyoharibika, pakua nakala ya urejeshaji kabla ya kufuta.', saveFailed: 'Haijahifadhiwa. Hifadhi imejaa, imezuiwa au imebadilishwa kwenye kichupo kingine. Fomu yako imebaki.', badBackup: 'Nakala imekataliwa. Chagua nakala halali ya programu chini ya MB 2. Data iliyopo imehifadhiwa.', recovery: 'Pakua nakala ya urejeshaji', deleteConfirm: 'Futa ng’ombe huyu?', online: 'Mtandaoni pekee', offline: 'Tayari bila mtandao',
     youthMilkingCaption: 'Ufugaji wa maziwa ni kwa kizazi chako pia.', youthCollectionCaption: 'Wafugaji vijana. Malengo ya pamoja.', youthMilkingAlt: 'Picha iliyoundwa kwa AI ya mwanamke kijana Mkenya akikamua ng’ombe huku mwanamume kijana akimsaidia kwenye zizi safi', youthCollectionAlt: 'Picha iliyoundwa kwa AI ya mwanamume kijana Mkenya akifunga kopo la maziwa huku mwanamke kijana akiangalia daftari karibu na ng’ombe', aiImage: 'Picha iliyoundwa kwa AI', documentaryImage: 'Picha ya ufugaji nchini Kenya', galleryLabel: 'Ufugaji wa maziwa kwa vizazi vyote', previousImage: 'Picha iliyotangulia', nextImage: 'Picha inayofuata', showImage: 'Onyesha picha', pauseImages: 'Sitisha', playImages: 'Endelea', reducedImages: 'Mzunguko umezimwa', imageNumber: 'Picha',
     welcome: 'Shamba lako, kwa karibu.', today: 'MSAIDIZI WAKO WA KILA SIKU', heroTag: 'KWA AJILI YA MIFUGO YAKO', photoAlt: 'Mfugaji wa maziwa nchini Kenya akiwa karibu na ng’ombe kwenye zizi', photoCaption: 'Shamba halisi. Maendeleo kila siku.', overviewLabel: 'MUHTASARI WA SHAMBA', glanceLabel: 'UTARATIBU RAHISI', knowLabel: 'UTUNZAJI KILA HATUA', historyLabel: 'KUMBUKUMBU ZAKO', photoCredits: 'Picha', photoNote: 'Picha za kuonyesha ufugaji. Hakuna ushirika au udhamini unaodaiwa.', deviceTitle: 'Shamba lako, kumbukumbu zako', deviceNote: 'Zimehifadhiwa kwenye kivinjari hiki. Weka nakala ya faragha kabla ya kubadili kifaa.', workspace: 'SHAMBA LANGU', footerLine: 'Kwa ufugaji wa maziwa wa kila siku nchini Kenya.', herdLabel: 'MIFUGO YAKO', treatmentLabel: 'MATIBABU', preparationLabel: 'KABLA YA KUPELEKA', resultsLabel: 'MATOKEO YA KITUO', dataLabel: 'DATA NA FARAGHA',
     home: 'Muhtasari', animals: 'Mifugo yangu', treatments: 'Kumbukumbu za matibabu', check: 'Kabla ya kupeleka', deliveries: 'Maziwa yaliyowasilishwa',
@@ -204,14 +210,27 @@ function deliveries() {
   layout(`<div class="page-heading"><span class="eyebrow">${t('resultsLabel')}</span><h1>${t('deliveryTitle')}</h1><p>${t('deliverySub')}</p></div><div class="two-column"><section class="panel form-panel"><div class="panel-heading"><span class="circle-icon">${icon('deliveries')}</span><h2>${t('recordDelivery')}</h2></div><form id="delivery-form">${field(t('date'),`<input name="date" type="date" value="${todayLocal()}" required>`)}${field(t('litres'),'<input name="litres" type="number" min="0.1" max="100000" step="0.1" required placeholder="e.g. 12.5">')}${field(t('result'),`<select name="status" required><option value="accepted">${t('acceptedOption')}</option><option value="rejected">${t('rejectedOption')}</option></select>`)}${field(t('reason'),`<input name="reason" maxlength="180" placeholder="${t('reasonPlaceholder')}">`)}${field(t('collector'),'<input name="collector" maxlength="100" placeholder="e.g. Mukurweini collection centre">')}<button class="button button-dark" type="submit">${t('saveDelivery')} <span>↗</span></button></form></section><section class="panel records-panel"><div class="section-heading"><div><span class="eyebrow">${t('historyLabel')}</span><h2>${t('all')} <span class="count">${state.deliveries.length}</span></h2></div></div>${deliveryFilterPanel()}<div class="export-box"><div><strong>${t('backup')}</strong><p>${t('exportDesc')}</p></div><button class="button button-outline" id="export-button">${t('export')} ↓</button></div></section></div>`, t('deliveries'));
 }
 
+const countLabels={profile:'profileCount',animals:'animals',treatments:'treatments',checks:'checksCount',deliveries:'deliveries'};
+function deviceOverview() {
+  if(storageIssue) return `<p class="summary-empty">${t('countsUnavailable')}</p>`;
+  const counts=recordCounts(state);
+  return `<section class="panel device-overview" aria-labelledby="device-overview-title"><span class="eyebrow">${t('dataLabel')}</span><h2 id="device-overview-title">${t('deviceOverview')}</h2><p class="summary-note">${t('deviceOverviewHint')}</p><dl class="device-counts">${Object.entries(countLabels).map(([key,label])=>`<div><dt>${icon(key==='profile'?'profile':key==='checks'?'check':key)}${t(label)}</dt><dd>${key==='profile'?t(counts[key]?'yes':'no'):counts[key]}</dd></div>`).join('')}</dl></section>`;
+}
+function restorePreview() {
+  if(!pendingRestore || storageIssue) return '';
+  const current=recordCounts(state), incoming=pendingRestore.counts;
+  return `<section class="restore-preview" aria-labelledby="restore-preview-title"><h3 id="restore-preview-title" tabindex="-1">${t('reviewBackup')}</h3><p class="restore-filename">${clean(pendingRestore.filename)}</p><table><caption class="sr-only">${t('reviewBackup')}</caption><thead><tr><th scope="col">${t('recordType')}</th><th scope="col">${t('currentRecords')}</th><th scope="col">${t('incomingRecords')}</th></tr></thead><tbody>${Object.entries(countLabels).map(([key,label])=>`<tr><th scope="row">${t(label)}</th><td>${key==='profile'?t(current[key]?'yes':'no'):current[key]}</td><td>${key==='profile'?t(incoming[key]?'yes':'no'):incoming[key]}</td></tr>`).join('')}</tbody></table><p class="restore-effect">${t('restoreEffect')}</p><div class="restore-actions"><button type="button" class="button button-dark" id="apply-restore">${t('replaceBackup')}</button><button type="button" class="button button-outline" id="cancel-restore">${t('cancelRestore')}</button></div></section>`;
+}
+function cancelPendingRestore() { pendingRestore=null; restoreLoading=false; restoreRequest++; }
 function dataPrivacy() {
-  layout(`<div class="page-heading"><span class="eyebrow">${t('dataLabel')}</span><h1>${t('dataTitle')}</h1><p>${t('dataSub')}</p></div><div class="two-column"><section class="panel form-panel"><h2>${t('backup')}</h2><p>${t('restoreHint')}</p><button class="button button-dark" id="json-export">${storageIssue?t('recovery'):t('jsonExport')} ↓</button><div class="export-box"><label class="field"><span>${t('restore')}</span><input id="restore-file" type="file" accept=".json,application/json" ${storageIssue?'disabled':''}></label></div><button class="button button-outline" id="export-button" ${storageIssue?'disabled':''}>${t('export')} ↓</button></section><section class="panel form-panel"><h2>${t('data')}</h2><p>${t('dataSub')}</p><div class="warning-block">${t('resetConfirm')}</div><button class="button button-outline danger" id="reset-records">${t('reset')}</button></section></div>`,t('data'));
+  layout(`<div class="page-heading"><span class="eyebrow">${t('dataLabel')}</span><h1>${t('dataTitle')}</h1><p>${t('dataSub')}</p></div>${deviceOverview()}<div class="two-column"><section class="panel form-panel"><h2>${t('backup')}</h2><p id="restore-hint">${t('restoreHint')}</p><button class="button button-dark" id="json-export">${storageIssue?t('recovery'):t('jsonExport')} ↓</button><div class="export-box"><div class="field"><label for="restore-file">${t('restore')}</label><input id="restore-file" type="file" accept=".json,application/json" aria-describedby="restore-hint restore-status" ${storageIssue?'disabled':''}></div></div><p id="restore-status" class="restore-status" role="status" aria-live="polite">${restoreLoading?t('restoreReading'):pendingRestore?t('restoreReady'):''}</p>${restoreLoading?`<button type="button" class="text-button" id="cancel-restore">${t('cancelRestore')}</button>`:''}${restorePreview()}<button class="button button-outline" id="export-button" ${storageIssue?'disabled':''}>${t('export')} ↓</button></section><section class="panel form-panel"><h2>${t('data')}</h2><p>${t('dataSub')}</p><div class="warning-block">${t('resetConfirm')}</div><button class="button button-outline danger" id="reset-records">${t('reset')}</button></section></div>`,t('data'));
 }
 function updateDraftControls() {
   const form = entryForm();
   if (form) { drafts.capture(form); $('#discard-draft').disabled = !drafts.has(form.id); }
 }
-function render({savedForm=null,clearDrafts=false}={}) {
+function render({savedForm=null,clearDrafts=false,clearRestore=false}={}) {
+  if(clearRestore || view!=='data') cancelPendingRestore();
   const previous = entryForm();
   if (clearDrafts) drafts.clearAll();
   else {
@@ -232,13 +251,14 @@ function render({savedForm=null,clearDrafts=false}={}) {
   }
 }
 function toast(message) { const box=$('#toast'); box.textContent=message; box.classList.add('show'); clearTimeout(toast.timer); toast.timer=setTimeout(()=>box.classList.remove('show'),3500); }
-function persist(change, renderOptions={}) {
+function pauseStorage() { storageIssue=true; cancelPendingRestore(); render(); }
+function persist(change, renderOptions={}, expectedRaw=savedRaw) {
   try {
-    if (storageIssue || storage.getItem(STORAGE_KEY) !== savedRaw) throw new Error('Storage changed');
-    state = commitState(storage,state,change);
+    if (storageIssue || savedRaw !== expectedRaw) throw new StorageConflictError();
+    state = commitState(storage,state,change,expectedRaw);
     savedRaw = storage.getItem(STORAGE_KEY);
     render(renderOptions); toast(t('saved')); return true;
-  } catch { toast(t('saveFailed')); return false; }
+  } catch(error) { if(error instanceof StorageConflictError) pauseStorage(); toast(t('saveFailed')); return false; }
 }
 
 document.addEventListener('click', event => {
@@ -260,12 +280,28 @@ document.addEventListener('click', event => {
     form.elements.filterFrom.value=''; form.elements.filterTo.value=''; form.elements.filterStatus.value='all';
     $('#filter-error').textContent=''; updateDeliveryResults();
   }
+  if (event.target.closest('#cancel-restore')) { cancelPendingRestore(); render(); $('#restore-file').focus(); }
+  if (event.target.closest('#apply-restore') && pendingRestore && !storageIssue) {
+    const candidate=pendingRestore;
+    if(confirm(`${candidate.counts.total} ${t('records')}. ${t('restoreConfirm')}`) &&
+      persist(next=>Object.assign(next,candidate.state),{clearDrafts:true,clearRestore:true},candidate.expectedRaw)) toast(t('restoreDone'));
+  }
   if (event.target.closest('#export-button')) exportAll();
   if (event.target.closest('#json-export')) {
-    try { const raw=storageIssue?storage.getItem(STORAGE_KEY):JSON.stringify(state,null,2); if(raw===null) throw new Error(); download(`maziwa-backup-${todayLocal()}.json`,raw,'application/json'); } catch { toast(t('saveFailed')); }
+    try {
+      if(!storageIssue) assertSnapshot(storage,savedRaw);
+      const raw=storageIssue?storage.getItem(STORAGE_KEY):JSON.stringify(state,null,2);
+      if(raw===null) throw new Error(); download(`maziwa-backup-${todayLocal()}.json`,raw,'application/json');
+    } catch(error) { if(error instanceof StorageConflictError) pauseStorage(); toast(t('exportFailed')); }
   }
   if (event.target.closest('#reset-records') && confirm(t('resetConfirm'))) {
-    try { state=saveState(storage,emptyState()); savedRaw=storage.getItem(STORAGE_KEY); storageIssue=false; render({clearDrafts:true}); toast(t('saved')); } catch { toast(t('saveFailed')); }
+    try {
+      state=saveState(storage,emptyState(),savedRaw); savedRaw=storage.getItem(STORAGE_KEY); storageIssue=false;
+      render({clearDrafts:true,clearRestore:true}); toast(t('resetDone'));
+    } catch(error) {
+      if(error instanceof StorageConflictError) { pauseStorage(); toast(t('resetBlocked')); }
+      else toast(t('saveFailed'));
+    }
   }
 });
 
@@ -322,6 +358,8 @@ function download(filename,content,type='text/csv;charset=utf-8') {
   a.href=url; a.download=filename; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function exportAll() {
+  try { if(storageIssue) throw new StorageConflictError(); assertSnapshot(storage,savedRaw); }
+  catch(error) { if(error instanceof StorageConflictError) pauseStorage(); toast(t('exportFailed')); return; }
   const tables=[
     ['profile',hasProfile(state.profile)?[state.profile]:[],[['farmer_name','farmerName'],['farm_name','farmName'],['phone','phone'],['county','county'],['town_village','locality'],['collection_point','collectionPoint']]],
     ['animals',state.animals,[['id','id'],['name','name'],['note','note'],['created_at','createdAt']]],
@@ -345,20 +383,30 @@ document.addEventListener('change', async event => {
   if (event.target.closest('form') === entryForm()) updateDraftControls();
   if (event.target.matches('#delivery-form [name="status"]')) $('#delivery-form [name="reason"]').required = event.target.value === 'rejected';
   if (event.target.id !== 'restore-file') return;
-  const file=event.target.files[0]; if(!file) return;
+  const file=event.target.files[0], expectedRaw=savedRaw, request=++restoreRequest;
+  pendingRestore=null; restoreLoading=false;
+  if(!file || storageIssue || view!=='data') { if(view==='data')render(); return; }
+  restoreLoading=true; render();
   try {
-    if(file.size > MAX_BACKUP_BYTES) throw new Error();
-    const imported=parseBackup(await file.text());
-    const count=['animals','treatments','checks','deliveries'].reduce((sum,key)=>sum+imported[key].length,0);
-    if(confirm(`${count} ${t('records')}. ${t('restoreConfirm')}`)) persist(draft=>Object.assign(draft,imported),{clearDrafts:true});
-  } catch { toast(t('badBackup')); }
-  event.target.value='';
+    if(file.size > MAX_BACKUP_BYTES) throw new Error('Oversized backup');
+    const raw=await file.text();
+    if(request!==restoreRequest || view!=='data') return;
+    if(storageIssue || savedRaw!==expectedRaw) throw new StorageConflictError();
+    pendingRestore={...prepareRestore(storage,raw,expectedRaw),filename:file.name.slice(0,180)};
+    restoreLoading=false; render(); $('#restore-preview-title').focus({preventScroll:true});
+  } catch(error) {
+    if(request!==restoreRequest || view!=='data') return;
+    pendingRestore=null; restoreLoading=false;
+    if(error instanceof StorageConflictError) pauseStorage(); else render();
+    $('#restore-status').textContent=t(error instanceof StorageConflictError?'storageProblem':'badBackup');
+  }
 });
 window.addEventListener('storage', event => {
-  if(event.key===STORAGE_KEY || event.key===null) { storageIssue=true; render(); }
+  if(event.key===STORAGE_KEY || event.key===null) { pauseStorage(); }
 });
 render();
 if ('serviceWorker'  in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').then(() => navigator.serviceWorker.ready).then(() => { offlineReady=true; $('#offline-status').textContent=t('offline'); }).catch(()=>{});
+
 
 
 

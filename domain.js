@@ -55,18 +55,28 @@ export function loadState(storage) {
   try { return readState(storage); } catch { return emptyState(); }
 }
 
-export function saveState(storage, state) {
+export class StorageConflictError extends Error {
+  constructor() { super('Saved records changed. Reload before writing.'); this.name='StorageConflictError'; }
+}
+
+export function assertSnapshot(storage, expectedRaw) {
+  if (storage.getItem(STORAGE_KEY) !== expectedRaw) throw new StorageConflictError();
+}
+
+export function saveState(storage, state, expectedRaw = undefined) {
   const safe = validateState(state);
   const raw = JSON.stringify(safe);
   parseBackup(raw);
+  // Check after validation, immediately before writing; null means an empty register.
+  if (expectedRaw !== undefined) assertSnapshot(storage,expectedRaw);
   storage.setItem(STORAGE_KEY, raw);
   return safe;
 }
 
-export function commitState(storage, current, change) {
+export function commitState(storage, current, change, expectedRaw = undefined) {
   const next = structuredClone(current);
   change(next);
-  return saveState(storage, next);
+  return saveState(storage, next, expectedRaw);
 }
 
 export function todayLocal(date = new Date()) {
@@ -150,4 +160,5 @@ export function filterDeliveries(rows, {from = '', to = '', status = 'all'} = {}
   return rows.filter(row => (!from || row.date >= from) && (!to || row.date <= to) && (status === 'all' || row.status === status))
     .sort((a,b) => b.date.localeCompare(a.date) || ((Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0)));
 }
+
 
