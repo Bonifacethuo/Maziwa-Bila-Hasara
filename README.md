@@ -1,10 +1,10 @@
-# Maziwa Bila Hasara
+# Maziwa Bila Hasara | Offline Dairy Farm Management PWA
 
-## Offline dairy farm management for Kenya
+## Milk collection tracking and herd records for Kenyan dairy farmers
 
-**Every litre matters.** An installable dairy record-keeping web app for smallholder farmers, built with JavaScript, English/Kiswahili text and offline support. Record your herd, veterinarian-supplied instructions, preparation checks and actual milk collection results from an Android phone, iPhone or desktop.
+**Every litre matters.** Maziwa Bila Hasara is an offline-first dairy farm management app for smallholder farmers in Kenya. This JavaScript Progressive Web App (PWA) brings together livestock record keeping, treatment reminders and milk collection tracking in English and Kiswahili. Install it from the website on Android or iPhone, or use it on desktop to record your herd, veterinarian-supplied instructions, preparation checks and actual collection results.
 
-[Open the live app](https://bonifacethuo.github.io/Maziwa-Bila-Hasara/) · [Install on your phone](https://bonifacethuo.github.io/Maziwa-Bila-Hasara/?view=install) · [Publishing guide](docs/PUBLISHING.md) · [Privacy](https://bonifacethuo.github.io/Maziwa-Bila-Hasara/privacy.html)
+[Open the live app](https://bonifacethuo.github.io/Maziwa-Bila-Hasara/) · [Install on your phone](https://bonifacethuo.github.io/Maziwa-Bila-Hasara/?view=install) · [Publishing guide](docs/PUBLISHING.md) · [Privacy](https://bonifacethuo.github.io/Maziwa-Bila-Hasara/privacy.html) · [Contact Boniface Thuo](#contact-boniface-thuo)
 
 | Project | Current delivery |
 | --- | --- |
@@ -21,7 +21,7 @@ Avoidable milk rejection can cost a farmer income without leaving a useful recor
 
 The app does not test milk, prescribe treatment, calculate withdrawal periods or certify safety. An elapsed vet-supplied hold date still requires review with the collector. No reduction in rejection rates or increase in income is claimed without field evidence.
 
-## What farmers can do
+## Dairy herd management and milk collection features
 
 | Workflow | Implemented behavior |
 | --- | --- |
@@ -99,13 +99,23 @@ Implemented safeguards include a restrictive Content Security Policy, escaped te
 
 GitHub Actions may be blocked by the owner's account billing even when Pages deployment succeeds. Run checks locally and distinguish an infrastructure block from a test failure. An existing app tab keeps its cached release until all app tabs are closed and reopened after saving work.
 
-## For clients and collaborators
+## Agritech, farm software and PWA development
 
-This public project demonstrates offline-first agricultural software, responsive PWA design, bilingual user experience, local data validation, accessible forms and tested backup workflows. It is available for code review, field feedback and discussion of custom dairy/cooperative record systems, with shared accounts and verified collection integrations treated as future work.
+This public agritech project demonstrates offline-first agricultural software, responsive Progressive Web App development, bilingual user experience, local data validation, accessible forms and tested backup workflows. Clients and collaborators can explore the live dairy farming app, review the JavaScript source or discuss custom farm management software and cooperative record systems. Shared accounts and verified collection integrations remain future work.
 
 [Boniface Thuo on GitHub](https://github.com/Bonifacethuo) · [Report a non-sensitive issue](https://github.com/Bonifacethuo/Maziwa-Bila-Hasara/issues) · [Contributing](CONTRIBUTING.md) · [Progress log](docs/PROGRESS.md)
 
-Never include farmer contact details, treatment records or private backups in public issues. Public visibility and clear documentation help discovery; no search ranking, client enquiry or job outcome is guaranteed.
+Never include farmer contact details, treatment records or private backups in public issues.
+
+## Contact Boniface Thuo
+
+For project enquiries, agritech collaboration, dairy farm software or custom offline-first web app development:
+
+- **Email:** [bonithuo@gmail.com](mailto:bonithuo@gmail.com)
+- **Phone:** [+254705719068](tel:+254705719068)
+- **GitHub:** [Bonifacethuo](https://github.com/Bonifacethuo)
+
+Please contact me directly to discuss your requirements. Use the public issue tracker for non-sensitive bugs and feature suggestions.
 
 ## Licence
 
