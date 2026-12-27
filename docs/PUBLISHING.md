@@ -25,6 +25,16 @@ Check both English and Kiswahili across all eight views, especially at 320px and
 
 The delivery report records the pushed commit, local tests, live UI check and Pages outcome. A hosted Actions billing failure must not be presented as a failed local test or a successful hosted check.
 
+## Verification recorded for 27 December 2026
+
+- 77 Node tests passed, covering existing farm/security behavior plus install controls, routing, icon/manifest contracts and service-worker lifecycle.
+- Eight JavaScript syntax checks passed.
+- A 16-view English/Kiswahili render smoke check passed linked labels, unique IDs, install deep linking and preservation of an unfinished form when a browser install offer arrives.
+- PNG dimensions, opaque backgrounds and Android maskable safe-circle padding were checked.
+- The live entry/installation route, privacy page, app/controller/service worker/styles, manifest and all four PNG icons returned HTTPS 200 with appropriate content types. Pages deployment succeeded.
+- Browser automation timed out in this session. A separate local test-browser download was blocked by its distribution host. No new live visual, Android/iPhone Home Screen, or actual flight-mode installation test is claimed.
+- Hosted App checks could not start because of account billing; local tests are the validation evidence for this release.
+
 ## Real-device acceptance before a broad farmer rollout
 
 These require access to physical devices and are not implied by Node or desktop-frame tests:
