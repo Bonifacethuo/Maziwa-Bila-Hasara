@@ -66,6 +66,7 @@ python3 -m http.server 8000
 Open `http://localhost:8000/`. In another terminal:
 
 ```bash
+node scripts/security-check.mjs
 node --test tests/*.test.mjs
 node --check app.js
 node --check domain.js
@@ -75,6 +76,7 @@ node --check accessibility.js
 node --check drafts.js
 node --check install.js
 node --check sw.js
+node --check scripts/security-check.mjs
 ```
 
 Open `tests/mobile-preview.html` on that server for 320px/390px layout frames. Use synthetic records in an isolated test browser for write/restore/delete tests. Viewport checks do not replace Android/iPhone Home Screen testing. Optional icon regeneration uses `python3 scripts/generate-icons.py` with Pillow installed.
@@ -97,13 +99,17 @@ Records remain in browser/app local storage and are **not encrypted**. Anyone us
 
 Implemented safeguards include a restrictive Content Security Policy, escaped text, spreadsheet formula protection, bounded 2 MB backups, schema/reference validation, failed-write retention, stale-tab checks and confirmed deletion/restoration. Snapshot checks are optimistic; use one editing tab at a time. Older v1 backups remain compatible. See [SECURITY.md](SECURITY.md), [privacy](privacy.html) and [product scope](PRODUCT.md).
 
+The owner has selected a [private-source migration plan](docs/PRIVATE_SOURCE_PLAN.md) that preserves the current live app. The repository remains public and MIT-licensed today. Public browser code can be copied; source privacy requires a separate hosting/development boundary, and future confidential logic belongs on a server.
+
+A local/CI exposure guard checks common credential and private-export patterns without printing matched values. Workflow actions use verified commit pins and do not retain checkout credentials. Development tools, tests and documentation are excluded from the Pages website build, while remaining visible in this public repository. CODEOWNERS requests reviews; repository rules must enforce them.
+
 GitHub Actions may be blocked by the owner's account billing even when Pages deployment succeeds. Run checks locally and distinguish an infrastructure block from a test failure. An existing app tab keeps its cached release until all app tabs are closed and reopened after saving work.
 
 ## Agritech, farm software and PWA development
 
 This public agritech project demonstrates offline-first agricultural software, responsive Progressive Web App development, bilingual user experience, local data validation, accessible forms and tested backup workflows. Clients and collaborators can explore the live dairy farming app, review the JavaScript source or discuss custom farm management software and cooperative record systems. Shared accounts and verified collection integrations remain future work.
 
-[Boniface Thuo on GitHub](https://github.com/Bonifacethuo) · [Report a non-sensitive issue](https://github.com/Bonifacethuo/Maziwa-Bila-Hasara/issues) · [Contributing](CONTRIBUTING.md) · [Progress log](docs/PROGRESS.md)
+[Boniface Thuo on GitHub](https://github.com/Bonifacethuo) · [Report a non-sensitive issue](https://github.com/Bonifacethuo/Maziwa-Bila-Hasara/issues) · [Contributing](CONTRIBUTING.md) · [Progress log](docs/PROGRESS.md) · [Private-source hosting plan](docs/PRIVATE_SOURCE_PLAN.md)
 
 Never include farmer contact details, treatment records or private backups in public issues.
 
@@ -120,3 +126,4 @@ Please contact me directly to discuss your requirements. Use the public issue tr
 ## Licence
 
 Application code: [MIT](LICENSE). Photography has its [own attribution and licence](assets/README.md). No affiliation with or endorsement by the people, photographer or organisations depicted is implied.
+

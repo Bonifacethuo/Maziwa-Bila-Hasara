@@ -27,8 +27,8 @@ The delivery report records the pushed commit, local tests, live UI check and Pa
 
 ## Verification recorded for 27 December 2026
 
-- 77 Node tests passed, covering existing farm/security behavior plus install controls, routing, icon/manifest contracts and service-worker lifecycle.
-- Eight JavaScript syntax checks passed.
+- 87 Node tests passed after the source-security follow-up, covering farm/security behavior, install/routing/manifest/cache contracts, shared HTML encoding and repository exposure controls.
+- Eight runtime JavaScript syntax checks and the exposure-check script syntax check passed.
 - A 16-view English/Kiswahili render smoke check passed linked labels, unique IDs, install deep linking and preservation of an unfinished form when a browser install offer arrives.
 - PNG dimensions, opaque backgrounds and Android maskable safe-circle padding were checked.
 - The live entry/installation route, privacy page, app/controller/service worker/styles, manifest and all four PNG icons returned HTTPS 200 with appropriate content types. Pages deployment succeeded.
@@ -48,6 +48,14 @@ These require access to physical devices and are not implied by Node or desktop-
 - [ ] Save work, close all app tabs, deploy an update, then reopen and verify a coherent new release without changing records.
 
 Do not test destructive restore/delete against live farm data. Keep a complete backup before device changes. Offline storage can be cleared by the browser or operating system; it is not a substitute for backups.
+
+## Production files and source protection
+
+The managed Pages/Jekyll build now excludes tests, scripts, documentation and sensitive file patterns through `_config.yml`. Run the phone helper locally; its former public `/tests/mobile-preview.html` route is not part of the production app. All precached runtime files, mobile icons, privacy and installation routes remain published.
+
+Before pushing, run `node scripts/security-check.mjs` and the full test suite. The local/CI check covers configured credential/export patterns, not every possible secret or old Git history. The workflow's official actions are commit-pinned and checkout credentials are not persisted.
+
+The owner chose a [private-source migration plan](PRIVATE_SOURCE_PLAN.md) with the existing site preserved. No visibility, hosting account, domain or paid service has changed. The public README/contact details remain available on GitHub; current browser-delivered source is inspectable and existing MIT terms remain.
 
 ## GitHub discoverability
 
@@ -70,3 +78,4 @@ Platform references checked on 27 December 2026:
 - [Google web.dev: PWA installation](https://web.dev/learn/pwa/installation)
 - [Google web.dev: web app manifests and icons](https://web.dev/articles/add-manifest)
 - [Apple: turn a website into an iPhone app](https://support.apple.com/en-my/guide/iphone/iphea86e5236/ios)
+

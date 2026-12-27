@@ -1,9 +1,9 @@
-import { createInstallController, initialView } from './install.js?v=11';
-import { prepareRestore, recordCounts } from './backup.js?v=11';
-import { createDrafts, ENTRY_FORMS } from './drafts.js?v=11';
-import { fieldMarkup, focusView } from './accessibility.js?v=11';
-import { mountCarousel } from './carousel.js?v=11';
-import { StorageConflictError, assertSnapshot, PROFILE_LIMITS, validateProfile, hasProfile, filterDeliveries, collectionSummary, STORAGE_KEY, emptyState, readState, saveState, commitState, parseBackup, MAX_BACKUP_BYTES, todayLocal, validDate, treatmentStatus, animalStatus, formatDate, totalLitres, toCsv } from './domain.js?v=11';
+import { createInstallController, initialView } from './install.js?v=12';
+import { prepareRestore, recordCounts } from './backup.js?v=12';
+import { createDrafts, ENTRY_FORMS } from './drafts.js?v=12';
+import { escapeHtml, fieldMarkup, focusView } from './accessibility.js?v=12';
+import { mountCarousel } from './carousel.js?v=12';
+import { StorageConflictError, assertSnapshot, PROFILE_LIMITS, validateProfile, hasProfile, filterDeliveries, collectionSummary, STORAGE_KEY, emptyState, readState, saveState, commitState, parseBackup, MAX_BACKUP_BYTES, todayLocal, validDate, treatmentStatus, animalStatus, formatDate, totalLitres, toCsv } from './domain.js?v=12';
 
 let storage, storageIssue = false, savedRaw = null;
 let state = emptyState();
@@ -21,7 +21,7 @@ let disposeCarousel = () => {};
 let language = 'en';
 try { language = storage.getItem('maziwa-language') === 'sw' ? 'sw' : 'en'; } catch {}
 const $ = selector => document.querySelector(selector);
-const clean = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+const clean = escapeHtml;
 const id = () => globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
 const iconPaths = {"install":"<rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"3\"/><path d=\"M10 18h4M9 9l3 3 3-3m-3 3V6\"/>","profile":"<circle cx=\"12\" cy=\"7\" r=\"4\"/><path d=\"M4 21v-2a8 8 0 0 1 16 0v2\"/>","home": "<rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/>", "animals": "<path d=\"M7 8 4 5 2 8l4 4m11-4 3-3 2 3-4 4M7 8h10l2 10-4 3H9l-4-3Z\"/><path d=\"M9 8 8 3m7 5 1-5M9 16h.01M15 16h.01\"/>", "treatments": "<path d=\"m8 16 8-8m-10 2 8 8M5 19a5 5 0 0 1 0-7l7-7a5 5 0 0 1 7 7l-7 7a5 5 0 0 1-7 0Z\"/>", "check": "<rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"2\"/><path d=\"M9 4V2h6v2m-6 9 2 2 4-5\"/>", "deliveries": "<path d=\"M8 3h8v4l3 4v10H5V11l3-4V3Zm-3 9h14M8 6h8m-7 9h6\"/>", "data": "<path d=\"m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6Z\"/><path d=\"m8 12 3 3 5-6\"/>", "arrow": "<path d=\"M5 12h14m-5-5 5 5-5 5\"/>", "alert": "<path d=\"m12 3 10 18H2Z\"/><path d=\"M12 9v5m0 3h.01\"/>", "accepted": "<path d=\"m5 12 4 4L19 6\"/>", "rejected": "<path d=\"m6 6 12 12M6 18 18 6\"/>", "leaf": "<path d=\"M20 4C9 2 3 7 5 14s14 8 15-10Z\"/><path d=\"M4 21 15 9\"/>"};
@@ -439,6 +439,7 @@ window.addEventListener('storage', event => {
 const installation=createInstallController({onChange:updateInstallUI});
 render();
 if ('serviceWorker'  in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').then(() => navigator.serviceWorker.ready).then(() => { offlineReady=true; $('#offline-status').textContent=t('offline'); updateInstallUI(); }).catch(()=>{});
+
 
 
 

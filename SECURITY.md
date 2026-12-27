@@ -33,3 +33,17 @@ Design and test server authentication and authorization, least-privilege farmer/
 The install controller stores the browser's install event in page memory only; it does not request accounts, credentials, notifications or native permissions. It prompts only on an explicit user action and never rebuilds farm forms when install availability changes. Shortcut query values are allowlisted to known views. The existing strict CSP remains in place.
 
 Browser and Home Screen app storage may be separate, especially on iPhone. Installation is not data migration or synchronisation. The bilingual guide and public privacy page explain private JSON backups/restoration before changing installation, browsers or devices. The service worker precaches only known public app files, including icons and privacy text, never local farm records.
+
+## Source protection and current release hardening
+
+The owner selected a private-source migration plan while preserving the live app. The current repository and delivered browser assets remain public; LICENSE is unchanged. See [PRIVATE_SOURCE_PLAN.md](docs/PRIVATE_SOURCE_PLAN.md) for the staged boundary, record migration and rollback plan. Private hosting has not been activated and no credentials, paid service or repository visibility have changed.
+
+This release adds the following preventive controls:
+
+- One shared, tested HTML encoder for record text, quoted attribute values and form labels. It is not a URL or script-content sanitizer. The strict CSP remains unchanged.
+- A dependency-free local/CI exposure check for common token/private-key patterns and private export/environment/key filenames. Findings contain only a path, line and type, never the matched value. It does not validate credentials, inspect Git history, replace comprehensive secret scanning or prove that every possible secret is absent. Public phone/email contacts intentionally published by the owner are not credentials.
+- Verified full-commit pins for the two official workflow actions, read-only workflow permissions, disabled checkout credential persistence and a ten-minute timeout. Update pins only after checking the official action repository.
+- CODEOWNERS requests review by Bonifacethuo. Mandatory review, branch protection, force-push restrictions and push protection require owner-side repository settings; this file does not claim those settings are enforced.
+- Managed Pages/Jekyll excludes development directories, documentation and sensitive file patterns from the website build. This reduces the deployed surface; it does not conceal files from the still-public GitHub repository. Tests/mobile-preview.html is now a local development helper only.
+
+Run `node scripts/security-check.mjs` and the Node tests before pushing. Generated output and dependency folders are skipped by the exposure check; review them separately before distribution. If a real credential is found, do not print it or commit it. Rotate/revoke exposed credentials through the provider, and review history/access separately. Existing farm records and backups remain unencrypted; private source hosting does not change that.
