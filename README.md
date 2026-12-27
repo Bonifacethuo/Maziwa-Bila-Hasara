@@ -1,105 +1,112 @@
 # Maziwa Bila Hasara
 
-**Every litre matters.** A smallholder dairy prototype for recording treatments, preparing for milk collection, and learning from collection results. Designed in a Kenyan context with English and Kiswahili interface text.
+## Offline dairy farm management for Kenya
 
-## The one problem
+**Every litre matters.** An installable dairy record-keeping web app for smallholder farmers, built with JavaScript, English/Kiswahili text and offline support. Record your herd, veterinarian-supplied instructions, preparation checks and actual milk collection results from an Android phone, iPhone or desktop.
 
-Avoidable milk rejection at collection costs farmers income and can obscure the cause of a failed delivery. This prototype helps a farmer keep a simple treatment record, review handling steps before travelling, and record the collector's actual result. It does **not** test milk, diagnose disease, prescribe treatment, or certify that milk is safe. Follow the veterinarian's instructions and the collection point's testing procedure.
+[Open the live app](https://bonifacethuo.github.io/Maziwa-Bila-Hasara/) · [Install on your phone](https://bonifacethuo.github.io/Maziwa-Bila-Hasara/?view=install) · [Publishing guide](docs/PUBLISHING.md) · [Privacy](https://bonifacethuo.github.io/Maziwa-Bila-Hasara/privacy.html)
 
-## What works in v0.2
+| Project | Current delivery |
+| --- | --- |
+| Product | Dairy farm records, milk collection tracking and treatment reminders |
+| Platform | Progressive Web App (PWA), installed directly from the website |
+| Languages | English and Kiswahili |
+| Hosting | Public GitHub repository and GitHub Pages |
+| Data | Validated local records; private JSON/CSV exports; no cloud account |
+| Stage | Working field prototype; real-device acceptance checks documented below |
 
-- Register animals with names or tags.
-- Record a treatment, animal health provider, date, exact instructions, and an optional **vet supplied** hold-through date. Missing dates prompt a vet check; dates that have passed never automatically clear milk for sale.
-- Run a three-question precollection checklist for container, cleaning water, and prompt cooling or delivery. A concern produces a follow-up warning.
-- Record accepted or rejected litres and a reason supplied by the collector. A rejected result requires a reason.
-- See totals and recent results. Export five separate CSV files (profile, animals, treatments, checks and deliveries), with spreadsheet formula injection protection.
-- Use the interface in English or Kiswahili. Installable service worker caches the app shell for offline use after the first load.
+## The farmer problem
 
-## Design refresh
+Avoidable milk rejection can cost a farmer income without leaving a useful record of the collector's reason. Maziwa Bila Hasara brings the daily routine together: know the animal, record the vet's instructions, prepare for collection and record what the collector actually decided.
 
-The dashboard uses a three-image gallery: an authentic Kenyan dairy photograph and two clearly labelled AI-created illustrations of young adult farmers, forest-green navigation, cream surfaces, warm gold actions, and a consistent SVG icon set. Forms, record lists, and phone navigation share the same visual system. All new interface text is available in English and Kiswahili. All three images are stored with the app for offline use. The gallery has pause/play, manual selectors, keyboard navigation, an eight-second automatic rotation, and hover/focus/hidden-tab/reduced-motion safeguards; see [photo attribution](assets/README.md) for its separate CC BY-SA 4.0 license.
+The app does not test milk, prescribe treatment, calculate withdrawal periods or certify safety. An elapsed vet-supplied hold date still requires review with the collector. No reduction in rejection rates or increase in income is claimed without field evidence.
 
-## Security and recovery updates
+## What farmers can do
 
-- A restrictive Content Security Policy blocks external scripts, embedded objects, and form submissions. User text is escaped before display; CSV exports neutralize formula prefixes.
-- Saved records and imported backups pass schema, length, date, unique-ID, linked-animal, and quantity checks. JSON backups have a 2 MB limit. Restore previews the record count and requires confirmation before replacement.
-- Failed saves keep the form and previously committed register intact. Damaged records pause saving and offer a raw recovery download. Changes in another tab require a reload before further saves.
-- Data & privacy offers a complete JSON backup, restoration, and confirmed device-record deletion. Backups and browser records are **not encrypted**. Use a device screen lock; avoid shared browser profiles. Deleting app records does not remove previously downloaded files.
-- Offline caches contain only this app's known assets. Cleanup preserves unrelated app caches. Existing open tabs keep their release; close and reopen all app tabs to apply an offline update.
+| Workflow | Implemented behavior |
+| --- | --- |
+| Farm dashboard | Save optional farmer/farm details and see actual herd and collection summaries |
+| Herd register | Add animal names/tags and notes; linked treatment records prevent accidental deletion |
+| Treatment log | Record provider, medicine, exact instructions and optional vet-supplied hold-through date |
+| Before collection | Complete a three-question preparation check with follow-up reminders |
+| Milk deliveries | Record accepted/rejected litres and the collector's reason; filter history by dates/result |
+| Daily overview | See today's next action and seven-day rejected-litre reasons derived only from saved records |
+| Unfinished work | Resume entries after changing views or language while the page remains open |
+| Data management | Review saved counts; validate, preview and confirm a JSON restore; export five CSV files |
+| Phone installation | Android browser installation, iPhone Safari guidance, mobile icons and offline app files |
 
-These are safeguards for a local prototype, not server-side authentication or authorization. See [SECURITY.md](SECURITY.md) for limitations and reporting.
+## Install on Android or iPhone
 
-## Run locally
+Open the [installation guide](https://bonifacethuo.github.io/Maziwa-Bila-Hasara/?view=install) online first.
 
-This version has no external dependencies or account setup. Serve it over HTTP (service workers do not run from `file://`):
+- **Android, Chrome:** tap Install Maziwa when offered, or use the browser menu → Install app / Add to Home screen.
+- **iPhone, Safari:** open Share → Add to Home Screen. Enable Open as Web App if shown, then tap Add.
+- Launch Maziwa from the Home Screen. Offline use is available after the app files have been cached successfully.
+
+**Back up first:** browser and installed-app storage can be separate. Download a complete JSON backup before installing, changing browsers or moving phones, and restore it in Data & privacy if records do not appear. Records do not sync automatically. Save unfinished forms before closing or reloading.
+
+Website installation does not require an App Store or Google Play account. This repository does not contain signed APK/IPA packages or claim store approval. See the [release and device-check guide](docs/PUBLISHING.md).
+
+## Design and accessibility
+
+Forest-green navigation, cream surfaces, warm-gold actions and consistent line icons carry across the dashboard, forms and installation screens. Phone layouts preserve zoom, use comfortable touch controls and allow space for screen edges and the home indicator.
+
+The three-slide farming gallery has manual controls and pause/play. It pauses on hover, focus and hidden tabs, and respects reduced motion. The authentic Kenyan photograph and two visibly labelled AI-created youth-farming illustrations are self-hosted; [image credits and licences](assets/README.md) are separate from the MIT code licence.
+
+## Run and verify locally
+
+The browser app has no runtime dependencies or build step. Use Node.js 24 for tests and Python 3 for a local server:
 
 ```bash
+git clone https://github.com/Bonifacethuo/Maziwa-Bila-Hasara.git
+cd Maziwa-Bila-Hasara
 python3 -m http.server 8000
 ```
 
-Open `http://localhost:8000`. Run the domain tests with:
+Open `http://localhost:8000/`. In another terminal:
 
 ```bash
 node --test tests/*.test.mjs
+node --check app.js
+node --check domain.js
+node --check backup.js
+node --check carousel.js
+node --check accessibility.js
+node --check drafts.js
+node --check install.js
+node --check sw.js
 ```
 
-## Data and pilot limits
+Open `tests/mobile-preview.html` on that server for 320px/390px layout frames. Use synthetic records in an isolated test browser for write/restore/delete tests. Viewport checks do not replace Android/iPhone Home Screen testing. Optional icon regeneration uses `python3 scripts/generate-icons.py` with Pillow installed.
 
-All records currently live in **this browser's local storage**. Farmers and collection clerks on different devices cannot see each other's entries. Data can disappear if the browser is cleared or a device is lost. Download the complete JSON backup regularly; JSON and CSV files contain potentially sensitive farm and treatment information. There is no server, login, automatic SMS/WhatsApp, veterinarian verification, laboratory integration, or production-grade consent and access controls yet. Do not use this prototype as a collection point's official record.
+## Architecture
 
-The "offline ready" interface refers to the cached app shell after its first successful load. The system cannot guarantee offline availability on a browser that blocks service workers or clears its cache.
+| Files | Responsibility |
+| --- | --- |
+| `app.js`, `index.html`, `styles.css` | Bilingual views, forms and responsive interface |
+| `domain.js` | Record validation, summaries, CSV safety and guarded storage writes |
+| `backup.js`, `drafts.js` | Reviewed restore and temporary form preservation |
+| `install.js`, `manifest.webmanifest` | Capability-based install controls and safe app shortcuts |
+| `carousel.js`, `accessibility.js` | Gallery lifecycle, labels and navigation focus |
+| `sw.js`, `assets/` | Project-scoped offline shell, images and mobile icons |
+| `tests/` | Dependency-free Node regression tests and phone layout helper |
 
-## Pilot learning plan
+## Security, privacy and limits
 
-1. Interview farmers, collection clerks, and veterinarians about the actual rejection categories, language, phone access, and who should enter each record.
-2. Obtain a willing collection point's baseline **accepted/rejected litres and reasons** before using the tool.
-3. Test the workflow with consent. Compare rejection rate and rejected litres over time, while recording seasonality and changes in testing. Never claim the app caused a reduction without a credible comparison.
-4. Build shared accounts, audit logs, verified test results, and privacy controls before a multi-device field deployment.
+Records remain in browser/app local storage and are **not encrypted**. Anyone using the same browser profile may read them. Keep a device screen lock and private backups. The app has no server-side login, admin roles, collector verification, automatic messaging, laboratory integration or analytics.
 
-Research and context: [ILRI on smallholder milk quality practices](https://www.ilri.org/knowledge/publications/milk-quality-and-hygiene-knowledge-attitudes-and-practices-smallholder-dairy), [ILRI MaziwaPlus](https://www.ilri.org/research/projects/maziwaplus-reducing-mastitis-incidence-and-improving-antibiotic-stewardship), and [World Bank on Kenyan dairy traceability](https://blogs.worldbank.org/en/impactevaluations/let-the-cream-rise-to-the-top--digital-traceability-and-quality-). The concept is independently implemented; these sources are context, not an endorsement or partnership.
+Implemented safeguards include a restrictive Content Security Policy, escaped text, spreadsheet formula protection, bounded 2 MB backups, schema/reference validation, failed-write retention, stale-tab checks and confirmed deletion/restoration. Snapshot checks are optimistic; use one editing tab at a time. Older v1 backups remain compatible. See [SECURITY.md](SECURITY.md), [privacy](privacy.html) and [product scope](PRODUCT.md).
 
-## Extend it every day
+GitHub Actions may be blocked by the owner's account billing even when Pages deployment succeeds. Run checks locally and distinguish an infrastructure block from a test failure. An existing app tab keeps its cached release until all app tabs are closed and reopened after saving work.
 
-See [PRODUCT.md](PRODUCT.md) for scope, data fields, and the next decisions. Add field observations as a dated note under `research/`, then open a small issue or pull request with the exact change and how to verify it. Keep farmer language simple, protect personal and treatment data, and maintain the distinction between reminders and laboratory tests.
+## For clients and collaborators
 
-## License
+This public project demonstrates offline-first agricultural software, responsive PWA design, bilingual user experience, local data validation, accessible forms and tested backup workflows. It is available for code review, field feedback and discussion of custom dairy/cooperative record systems, with shared accounts and verified collection integrations treated as future work.
 
-MIT, see [LICENSE](LICENSE). This license covers the code and design in this repository. It does not grant permission to use third-party names or marks.
+[Boniface Thuo on GitHub](https://github.com/Bonifacethuo) · [Report a non-sensitive issue](https://github.com/Bonifacethuo/Maziwa-Bila-Hasara/issues) · [Contributing](CONTRIBUTING.md) · [Progress log](docs/PROGRESS.md)
 
+Never include farmer contact details, treatment records or private backups in public issues. Public visibility and clear documentation help discovery; no search ranking, client enquiry or job outcome is guaranteed.
 
+## Licence
 
-## Daily collection guidance
-
-The home page now highlights the next useful farm action, today's preparation status and collection-result count. A seven-day summary shows accepted/rejected litres and the leading entered rejection reasons, with honest empty states and direct access to delivery records. These are read-only views over existing local data; no account or migration is needed.
-
-
-## Keyboard and phone access
-
-Navigation moves keyboard focus to the new page heading. Form labels are explicitly linked, with help text exposed separately. Phone navigation uses concise bilingual labels while retaining full screen-reader names; main navigation and carousel controls have larger touch targets. Contributors can inspect 320px and 390px layouts using `tests/mobile-preview.html` on the same server.
-
-
-## Find collection results
-
-On Milk deliveries, filter history by optional inclusive date boundaries and accepted/rejected result. The selected-record count and litre totals update with the list. Clear filters to restore all records. Applying filters keeps an unfinished delivery-entry form intact; CSV exports and JSON backups still include all records.
-
-## Continue unfinished entries
-
-Animal, treatment, preparation-check and delivery entries stay in page memory when you change sections or switch English/Kiswahili. Home shows a bilingual resume panel, using the existing credited Kenyan photograph, with a button for each unfinished entry. An entry is cleared only after a successful save or confirmed discard; failed saves retain it. Successful backup restoration and device-record reset clear all unfinished entries to avoid mixing them with replaced records.
-
-Unfinished entries are not saved farm records and are not included in exports or backups. They last only while this page stays open. Save before closing or reloading; supported browsers warn when leaving with unfinished work. No additional browser storage or external service is used.
-
-## Farmer dashboard and profile
-
-Open **My farm** in the top bar, or **Set up my farm** on Home, to record the farmer name, farm name, optional phone number, county, town/village and usual collection point. All fields are optional. Save to update the dashboard and the saved-details panel; unsaved edits remain separate and survive section/language changes while the page is open. Home shows the saved farm name and location, keeping the phone number in the profile view.
-
-Details are stored in the same validated local register as farm records, not published to GitHub or sent to collectors. JSON backups include the profile; CSV export adds a separate profile file with the existing formula-injection protection. Existing v1 records load without a migration write. Restoring an older backup without a profile leaves profile details blank, as explained before confirmation. Device-record deletion includes the profile.
-
-Personal details and backups are not encrypted. Anyone using this browser can read them. Use a device screen lock and keep backups private. There is no login, account verification or shared farmer directory.
-
-## Review and protect device records
-
-Data & privacy now shows actual saved profile/record counts. Choose a JSON backup to validate it and compare its counts with this device before choosing **Replace records with this backup** and confirming. Selecting a file or canceling the preview does not replace records. Navigating away cancels a pending restore. Older v1 backups remain supported, including empty farm-profile defaults.
-
-Stale-tab snapshot checks now protect device deletion and staged restores as well as ordinary saves. If another tab changes records, review the latest register after reloading; a stale preview cannot overwrite it. Failed writes keep the previous records. Recovery export/reset remains available for a matching damaged snapshot. Backups and CSV exports also check for stale state.
-
-This is a device-local farmer dashboard and data-management page. It has no server-side admin accounts or role-based access control. Keep backups private and use one editing tab at a time.
+Application code: [MIT](LICENSE). Photography has its [own attribution and licence](assets/README.md). No affiliation with or endorsement by the people, photographer or organisations depicted is implied.

@@ -1,8 +1,9 @@
-import { prepareRestore, recordCounts } from './backup.js?v=10';
-import { createDrafts, ENTRY_FORMS } from './drafts.js?v=10';
-import { fieldMarkup, focusView } from './accessibility.js?v=10';
-import { mountCarousel } from './carousel.js?v=10';
-import { StorageConflictError, assertSnapshot, PROFILE_LIMITS, validateProfile, hasProfile, filterDeliveries, collectionSummary, STORAGE_KEY, emptyState, readState, saveState, commitState, parseBackup, MAX_BACKUP_BYTES, todayLocal, validDate, treatmentStatus, animalStatus, formatDate, totalLitres, toCsv } from './domain.js?v=10';
+import { createInstallController, initialView } from './install.js?v=11';
+import { prepareRestore, recordCounts } from './backup.js?v=11';
+import { createDrafts, ENTRY_FORMS } from './drafts.js?v=11';
+import { fieldMarkup, focusView } from './accessibility.js?v=11';
+import { mountCarousel } from './carousel.js?v=11';
+import { StorageConflictError, assertSnapshot, PROFILE_LIMITS, validateProfile, hasProfile, filterDeliveries, collectionSummary, STORAGE_KEY, emptyState, readState, saveState, commitState, parseBackup, MAX_BACKUP_BYTES, todayLocal, validDate, treatmentStatus, animalStatus, formatDate, totalLitres, toCsv } from './domain.js?v=11';
 
 let storage, storageIssue = false, savedRaw = null;
 let state = emptyState();
@@ -10,7 +11,7 @@ try { storage = window.localStorage; savedRaw = storage.getItem(STORAGE_KEY); st
 const drafts = createDrafts();
 const entryForm = () => document.querySelector(Object.keys(ENTRY_FORMS).map(id=>'#'+id).join(','));
 let pendingRestore=null, restoreLoading=false, restoreRequest=0;
-let view = 'home';
+let view = initialView(location.search);
 let deliveryFilters = {from:'',to:'',status:'all'};
 let offlineReady = false;
 let farmSlide = 0;
@@ -23,11 +24,13 @@ const $ = selector => document.querySelector(selector);
 const clean = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 const id = () => globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
-const iconPaths = {"profile":"<circle cx=\"12\" cy=\"7\" r=\"4\"/><path d=\"M4 21v-2a8 8 0 0 1 16 0v2\"/>","home": "<rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/>", "animals": "<path d=\"M7 8 4 5 2 8l4 4m11-4 3-3 2 3-4 4M7 8h10l2 10-4 3H9l-4-3Z\"/><path d=\"M9 8 8 3m7 5 1-5M9 16h.01M15 16h.01\"/>", "treatments": "<path d=\"m8 16 8-8m-10 2 8 8M5 19a5 5 0 0 1 0-7l7-7a5 5 0 0 1 7 7l-7 7a5 5 0 0 1-7 0Z\"/>", "check": "<rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"2\"/><path d=\"M9 4V2h6v2m-6 9 2 2 4-5\"/>", "deliveries": "<path d=\"M8 3h8v4l3 4v10H5V11l3-4V3Zm-3 9h14M8 6h8m-7 9h6\"/>", "data": "<path d=\"m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6Z\"/><path d=\"m8 12 3 3 5-6\"/>", "arrow": "<path d=\"M5 12h14m-5-5 5 5-5 5\"/>", "alert": "<path d=\"m12 3 10 18H2Z\"/><path d=\"M12 9v5m0 3h.01\"/>", "accepted": "<path d=\"m5 12 4 4L19 6\"/>", "rejected": "<path d=\"m6 6 12 12M6 18 18 6\"/>", "leaf": "<path d=\"M20 4C9 2 3 7 5 14s14 8 15-10Z\"/><path d=\"M4 21 15 9\"/>"};
+const iconPaths = {"install":"<rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"3\"/><path d=\"M10 18h4M9 9l3 3 3-3m-3 3V6\"/>","profile":"<circle cx=\"12\" cy=\"7\" r=\"4\"/><path d=\"M4 21v-2a8 8 0 0 1 16 0v2\"/>","home": "<rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/>", "animals": "<path d=\"M7 8 4 5 2 8l4 4m11-4 3-3 2 3-4 4M7 8h10l2 10-4 3H9l-4-3Z\"/><path d=\"M9 8 8 3m7 5 1-5M9 16h.01M15 16h.01\"/>", "treatments": "<path d=\"m8 16 8-8m-10 2 8 8M5 19a5 5 0 0 1 0-7l7-7a5 5 0 0 1 7 7l-7 7a5 5 0 0 1-7 0Z\"/>", "check": "<rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"2\"/><path d=\"M9 4V2h6v2m-6 9 2 2 4-5\"/>", "deliveries": "<path d=\"M8 3h8v4l3 4v10H5V11l3-4V3Zm-3 9h14M8 6h8m-7 9h6\"/>", "data": "<path d=\"m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6Z\"/><path d=\"m8 12 3 3 5-6\"/>", "arrow": "<path d=\"M5 12h14m-5-5 5 5-5 5\"/>", "alert": "<path d=\"m12 3 10 18H2Z\"/><path d=\"M12 9v5m0 3h.01\"/>", "accepted": "<path d=\"m5 12 4 4L19 6\"/>", "rejected": "<path d=\"m6 6 12 12M6 18 18 6\"/>", "leaf": "<path d=\"M20 4C9 2 3 7 5 14s14 8 15-10Z\"/><path d=\"M4 21 15 9\"/>"};
 const icon = name => `<svg class="ui-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconPaths[name] || iconPaths.home}</svg>`;
 
 const copy = {
   en: {
+    install:'Install on your phone', installEyebrow:'YOUR FARM, WITH YOU', installTitle:'Your daily farm companion.', installSub:'Add Maziwa to your Home Screen for quick access on Android or iPhone.', installCardTitle:'Keep your farm close.', installCardText:'Open your records from your Home Screen. No app store account needed.', installHelp:'Installation guide', installNow:'Install Maziwa', installBusy:'Opening installation…', installAccepted:'Installation requested. Follow your device’s prompts.', installDismissed:'Installation closed. You can try again from this page.', installError:'The install prompt could not open. Use the browser steps below.', installUnavailable:'Use the browser steps below if an install button is not available.', installStatus:'Install from your browser', installOpened:'Maziwa is installed', installOpenedHint:'Open Maziwa from your Home Screen. Keep a backup before changing browsers or devices.', installCached:'Offline app files are ready in this browser.', installCachePending:'Open online first. Offline access is ready when the app files have finished downloading.', installAndroid:'Android · Chrome', installIphone:'iPhone · Safari', androidStep1:'Open this website in Chrome.', androidStep2:'Open the browser menu and choose Install app or Add to Home screen.', androidStep3:'Confirm, then open Maziwa from the Home Screen.', iphoneStep1:'Open this website in Safari and open the Share menu.', iphoneStep2:'Choose Add to Home Screen. Enable Open as Web App if shown.', iphoneStep3:'Tap Add, then open Maziwa from the Home Screen.', installBackupTitle:'Keep your existing records.', installBackupText:'Download a complete JSON backup before installing or changing browsers. If your records do not appear in the installed app, restore that private backup in Data & privacy. Each app or browser may have separate storage. Records do not sync automatically.', installBackupAction:'Open backups', installNoTracking:'No account, advertising or analytics. Your saved farm details stay on your device.', privacyLink:'Privacy',
+
     deviceOverview:'Device record overview', deviceOverviewHint:'Counts reflect saved records in this browser. Complete backups include farm details.', countsUnavailable:'Record counts are unavailable until the storage issue is resolved.', profileCount:'Farm details', checksCount:'Preparation checks', reviewBackup:'Review this backup', currentRecords:'On device', incomingRecords:'In backup', recordType:'Record type', replaceBackup:'Replace records with this backup', cancelRestore:'Cancel restore', restoreReading:'Reading and validating the backup…', restoreReady:'Backup checked. Review the counts before replacing records.', restoreEffect:'Replace removes the current register and keeps only this backup. Records are not merged. Unsaved entries will be cleared.', restoreDone:'Backup restored on this device.', resetDone:'Device records and farm details deleted.', resetBlocked:'Records changed after this page loaded. Nothing was deleted. Reload to review the latest records first.', exportFailed:'Backup could not be downloaded. Your saved records were kept.',
 
     profile: 'My farm', profileEyebrow: 'FARMER DASHBOARD', profileTitle: 'A place for your farm.', profileSub: 'Keep your details together and make this workspace your own.', profileSetup: 'Set up my farm', profileEdit: 'Edit farm details', profileSave: 'Save farm details', profileForm: 'Your details', profileOptional: 'All fields are optional. Add only what you want to keep on this device.', farmerName: 'Farmer name', farmName: 'Farm name', phone: 'Phone number', county: 'County', locality: 'Town / village', collectionPoint: 'Usual collection point', phoneHelp: 'Use 7–15 digits. A leading +, spaces, brackets and hyphens are allowed.', profileInvalid: 'Check your details. For a phone number, use 7–15 digits with an optional leading +, spaces, brackets or hyphens.', profileSavedTitle: 'Saved farm details', profileEmpty: 'No farm details saved yet.', profileNotSet: 'Not provided', profilePrivacyTitle: 'Private to this browser', profilePrivacy: 'Details are saved on this device, not sent to a server or collector. They are not encrypted and anyone using this browser can read them. Keep your backup private.', profileBackup: 'Back up farm details', profileHomeTitle: 'Make this space yours.', profileHomeHint: 'Add your farm details, then manage your herd and collection records here.', profileHomeSaved: 'Your farm details are saved on this device.', profileDevice: 'Saved on this device', profileDraftHint: 'Switch sections or language without losing your edits. Save farm details before closing or reloading.', profileDiscard: 'Discard unsaved edits', profileDiscardConfirm: 'Discard these unsaved edits? Your saved farm details will be kept.',
@@ -66,6 +69,8 @@ const copy = {
     selected: 'Animals with treatment reminders', noResult: 'No results yet', inUse: 'An animal with linked records cannot be deleted.',
   },
   sw: {
+    install:'Weka kwenye simu', installEyebrow:'SHAMBA LAKO, POPOTE', installTitle:'Msaidizi wako wa kila siku.', installSub:'Ongeza Maziwa kwenye skrini ya mwanzo ili kuifungua kwa urahisi kwenye Android au iPhone.', installCardTitle:'Shamba lako karibu nawe.', installCardText:'Fungua kumbukumbu kutoka skrini ya mwanzo. Huhitaji akaunti ya duka la programu.', installHelp:'Mwongozo wa kuweka programu', installNow:'Weka Maziwa', installBusy:'Inafungua hatua za kuweka…', installAccepted:'Ombi limetumwa. Fuata maelekezo ya kifaa chako.', installDismissed:'Hatua imefungwa. Unaweza kujaribu tena hapa.', installError:'Hatua haikufunguka. Tumia maelekezo ya kivinjari hapa chini.', installUnavailable:'Tumia maelekezo hapa chini ikiwa kitufe cha kuweka hakipatikani.', installStatus:'Weka kupitia kivinjari', installOpened:'Maziwa imewekwa kama programu', installOpenedHint:'Fungua Maziwa kutoka skrini ya mwanzo. Weka nakala kabla ya kubadili kivinjari au kifaa.', installCached:'Faili za programu ziko tayari kwa matumizi bila mtandao kwenye kivinjari hiki.', installCachePending:'Fungua ukiwa mtandaoni kwanza. Matumizi bila mtandao yatakuwa tayari faili zikimaliza kupakuliwa.', installAndroid:'Android · Chrome', installIphone:'iPhone · Safari', androidStep1:'Fungua tovuti hii kwenye Chrome.', androidStep2:'Fungua menyu ya kivinjari, chagua Install app au Add to Home screen.', androidStep3:'Thibitisha, kisha fungua Maziwa kutoka skrini ya mwanzo.', iphoneStep1:'Fungua tovuti hii kwenye Safari, kisha menyu ya Share.', iphoneStep2:'Chagua Add to Home Screen. Washa Open as Web App ikiwa inaonekana.', iphoneStep3:'Gusa Add, kisha fungua Maziwa kutoka skrini ya mwanzo.', installBackupTitle:'Linda kumbukumbu ulizonazo.', installBackupText:'Pakua nakala kamili ya JSON kabla ya kuweka programu au kubadili kivinjari. Kumbukumbu zisipoonekana kwenye programu, rejesha nakala hiyo ya faragha kwenye Data na faragha. Kila programu au kivinjari kinaweza kuwa na hifadhi tofauti. Kumbukumbu hazisawazishwi kiotomatiki.', installBackupAction:'Fungua nakala', installNoTracking:'Hakuna akaunti, matangazo wala uchanganuzi wa matumizi. Maelezo ya shamba hubaki kwenye kifaa chako.', privacyLink:'Faragha',
+
     deviceOverview:'Muhtasari wa kumbukumbu za kifaa', deviceOverviewHint:'Idadi hizi ni za kumbukumbu zilizohifadhiwa kwenye kivinjari hiki. Nakala kamili ina maelezo ya shamba.', countsUnavailable:'Idadi haipatikani hadi tatizo la hifadhi litatuliwe.', profileCount:'Maelezo ya shamba', checksCount:'Ukaguzi wa maandalizi', reviewBackup:'Pitia nakala hii', currentRecords:'Kwenye kifaa', incomingRecords:'Kwenye nakala', recordType:'Aina ya kumbukumbu', replaceBackup:'Badilisha kumbukumbu kwa nakala hii', cancelRestore:'Ghairi urejeshaji', restoreReading:'Nakala inasomwa na kukaguliwa…', restoreReady:'Nakala imekaguliwa. Pitia idadi kabla ya kubadilisha kumbukumbu.', restoreEffect:'Kubadilisha huondoa kumbukumbu za sasa na kuweka za nakala hii pekee. Hazitaunganishwa. Fomu ambazo hujahifadhi zitaondolewa.', restoreDone:'Nakala imerejeshwa kwenye kifaa hiki.', resetDone:'Kumbukumbu na maelezo ya shamba zimefutwa kwenye kifaa hiki.', resetBlocked:'Kumbukumbu zimebadilika tangu ukurasa huu upakiwe. Hakuna kilichofutwa. Pakia upya ili kupitia kumbukumbu za sasa.', exportFailed:'Nakala haikuweza kupakuliwa. Kumbukumbu zako zimehifadhiwa.',
 
     profile: 'Shamba langu', profileEyebrow: 'DASHIBODI YA MFUGAJI', profileTitle: 'Sehemu ya shamba lako.', profileSub: 'Weka maelezo yako pamoja ili kurahisisha shughuli za shamba.', profileSetup: 'Weka maelezo ya shamba', profileEdit: 'Hariri maelezo ya shamba', profileSave: 'Hifadhi maelezo ya shamba', profileForm: 'Maelezo yako', profileOptional: 'Sehemu zote ni za hiari. Andika tu unachotaka kuhifadhi kwenye kifaa hiki.', farmerName: 'Jina la mfugaji', farmName: 'Jina la shamba', phone: 'Nambari ya simu', county: 'Kaunti', locality: 'Mji / kijiji', collectionPoint: 'Kituo cha kawaida cha maziwa', phoneHelp: 'Tumia tarakimu 7–15. Unaweza kutumia + mwanzoni, nafasi, mabano na vistari.', profileInvalid: 'Kagua maelezo yako. Kwa simu, tumia tarakimu 7–15; unaweza kuweka + mwanzoni, nafasi, mabano na vistari.', profileSavedTitle: 'Maelezo ya shamba yaliyohifadhiwa', profileEmpty: 'Bado hakuna maelezo ya shamba yaliyohifadhiwa.', profileNotSet: 'Haijawekwa', profilePrivacyTitle: 'Kwenye kivinjari hiki pekee', profilePrivacy: 'Maelezo huhifadhiwa kwenye kifaa hiki; hayatumwi kwa seva au mkusanyaji. Hayajasimbwa fiche na mtu anayetumia kivinjari hiki anaweza kuyasoma. Linda nakala yako.', profileBackup: 'Hifadhi nakala ya maelezo', profileHomeTitle: 'Weka maelezo ya shamba lako.', profileHomeHint: 'Ongeza maelezo ya shamba, kisha simamia mifugo na kumbukumbu za maziwa hapa.', profileHomeSaved: 'Maelezo ya shamba yako yamehifadhiwa kwenye kifaa hiki.', profileDevice: 'Yamehifadhiwa kwenye kifaa hiki', profileDraftHint: 'Badili sehemu au lugha bila kupoteza mabadiliko. Hifadhi maelezo kabla ya kufunga au kupakia upya ukurasa.', profileDiscard: 'Ondoa mabadiliko ambayo hujahifadhi', profileDiscardConfirm: 'Ondoa mabadiliko haya ambayo hujahifadhi? Maelezo yaliyohifadhiwa yatabaki.',
@@ -102,9 +107,9 @@ function layout(content, title) {
   $('#offline-status').textContent=t(offlineReady?'offline':'online');
   $('#app-content').innerHTML = (storageIssue ? `<div class="warning-block" role="alert">${t('storageProblem')} <button class="text-button" data-go="data">${t('data')} ↗</button></div>` : '') + content;
   document.querySelectorAll('.nav-item').forEach(item => {
-    const active = item.dataset.view === view || (view === 'profile' && item.dataset.view === 'home');
+    const active = item.dataset.view === view || (['profile','install'].includes(view) && item.dataset.view === 'home');
     item.classList.toggle('active',active);
-    if(active) item.setAttribute('aria-current',view==='profile'?'location':'page'); else item.removeAttribute('aria-current');
+    if(active) item.setAttribute('aria-current',['profile','install'].includes(view)?'location':'page'); else item.removeAttribute('aria-current');
     item.setAttribute('aria-label',t(item.dataset.view));
     item.title=t(item.dataset.view);
     const shortLabel = {home:'navHome',animals:'navAnimals',treatments:'navTreatments',check:'navCheck',deliveries:'navDeliveries',data:'navData'}[item.dataset.view];
@@ -114,6 +119,10 @@ function layout(content, title) {
   profileButton.innerHTML=`${icon('profile')}<span>${t('profile')}</span>`;
   profileButton.setAttribute('aria-label',t('profile')); profileButton.title=t('profile');
   if(view==='profile') profileButton.setAttribute('aria-current','page'); else profileButton.removeAttribute('aria-current');
+  $('#sidebar-install').setAttribute('aria-label',t('install'));
+  $('#sidebar-install').title=t('install');
+  $('#sidebar-install').innerHTML=`${icon('install')}<span>${t('install')}</span>`;
+  $('#privacy-link').textContent=t('privacyLink');
   $('#device-title').textContent=t('deviceTitle');
   $('#device-note').textContent=t('deviceNote');
   $('#workspace-label').textContent=t('workspace');
@@ -167,9 +176,26 @@ function farmProfile() {
   layout(`<div class="page-heading"><span class="eyebrow">${t('profileEyebrow')}</span><h1>${t('profileTitle')}</h1><p>${t('profileSub')}</p></div><div class="two-column profile-columns"><section class="panel form-panel"><div class="panel-heading"><span class="circle-icon">${icon('profile')}</span><h2>${t('profileForm')}</h2></div><p class="profile-optional">${t('profileOptional')}</p><form id="profile-form">${Object.entries(PROFILE_LIMITS).map(([key,max])=>field(t(labels[key]),`<input name="${key}" type="${key==='phone'?'tel':'text'}" maxlength="${max}" autocomplete="${autocomplete[key]}" value="${clean(p[key])}">`,key==='phone'?`<small>${t('phoneHelp')}</small>`:'')).join('')}<p id="profile-error" class="profile-error" role="alert"></p><button type="submit" class="button button-dark" ${storageIssue?'disabled':''}>${t('profileSave')}${icon('arrow')}</button></form></section><div class="profile-side"><section class="panel profile-saved" aria-labelledby="profile-saved-title"><span class="eyebrow">${t('profileDevice')}</span><h2 id="profile-saved-title">${t('profileSavedTitle')}</h2>${hasProfile(p)?`<dl class="profile-details">${Object.keys(PROFILE_LIMITS).map(key=>`<div><dt>${t(labels[key])}</dt><dd>${clean(p[key]||t('profileNotSet'))}</dd></div>`).join('')}</dl>`:empty(t('profileEmpty'))}</section><section class="panel profile-privacy"><span class="circle-icon">${icon('data')}</span><h2>${t('profilePrivacyTitle')}</h2><p>${t('profilePrivacy')}</p><button type="button" class="button button-outline" data-go="data">${t('profileBackup')}${icon('arrow')}</button></section></div></div>`,t('profile'));
 }
 
+function installCard() {
+  return `<section class="install-card" aria-labelledby="install-card-title"><img src="assets/icons/icon-192.png" width="52" height="52" decoding="async" alt=""><div><span class="eyebrow">${t('installEyebrow')}</span><h2 id="install-card-title">${t('installCardTitle')}</h2><p>${t('installCardText')}</p></div><button class="button button-outline" type="button" data-go="install">${t('installHelp')}${icon('arrow')}</button></section>`;
+}
+function installGuide() {
+  layout(`<div class="page-heading"><span class="eyebrow">${t('installEyebrow')}</span><h1>${t('installTitle')}</h1><p>${t('installSub')}</p></div><section class="panel install-intro"><img src="assets/icons/icon-192.png" width="80" height="80" alt="" decoding="async"><div><h2 id="install-state-title"></h2><p id="install-state-hint"></p><p id="install-cache-status"></p><button type="button" id="install-now" class="button button-dark install-native" hidden>${t('installNow')}</button><p id="install-live-status" role="status" aria-live="polite"></p></div></section><div class="install-platforms">${[['installAndroid',['androidStep1','androidStep2','androidStep3']],['installIphone',['iphoneStep1','iphoneStep2','iphoneStep3']]].map(([title,steps])=>`<section class="panel install-platform"><span class="circle-icon">${icon('install')}</span><h2>${t(title)}</h2><ol>${steps.map(key=>`<li>${t(key)}</li>`).join('')}</ol></section>`).join('')}</div><section class="panel install-backup"><h2>${t('installBackupTitle')}</h2><p>${t('installBackupText')}</p><button type="button" class="button button-dark" data-go="data">${t('installBackupAction')}${icon('arrow')}</button><p class="summary-note">${t('installNoTracking')}</p><a href="privacy.html">${t('privacyLink')}</a></section>`,t('install'));
+}
+function updateInstallUI() {
+  const button=$('#install-now');
+  if(!button)return;
+  const status=installation.state();
+  button.hidden=!status.canPrompt && !status.busy;
+  button.disabled=status.busy;button.textContent=t(status.busy?'installBusy':'installNow');
+  $('#install-state-title').textContent=t(status.installed?'installOpened':'installStatus');
+  $('#install-state-hint').textContent=t(status.installed?'installOpenedHint':'installSub');
+  $('#install-cache-status').textContent=t(offlineReady?'installCached':'installCachePending');
+}
+
 function home() {
   const held = state.animals.filter(animal => ['hold', 'ask'].includes(animalStatus(animal.id, state.treatments))).length;
-  layout(`<div class="overview-heading"><div><span class="eyebrow">${t('today')}</span><h2>${t('welcome')}</h2></div><time datetime="${todayLocal()}">${new Intl.DateTimeFormat(language==='sw'?'sw-KE':'en-KE',{weekday:'short',day:'numeric',month:'short'}).format(new Date())}</time></div>${profileOverview()}${unfinishedEntries()}<section class="hero"><div class="hero-text"><div class="eyebrow light"><span class="little-line"></span>${t('heroTag')}</div><h1>${t('headline')}</h1><p>${t('intro')}</p><button class="button button-gold" data-go="check">${t('start')} <span>↗</span></button></div>${farmGallery()}</section>
+  layout(`<div class="overview-heading"><div><span class="eyebrow">${t('today')}</span><h2>${t('welcome')}</h2></div><time datetime="${todayLocal()}">${new Intl.DateTimeFormat(language==='sw'?'sw-KE':'en-KE',{weekday:'short',day:'numeric',month:'short'}).format(new Date())}</time></div>${profileOverview()}${unfinishedEntries()}${installCard()}<section class="hero"><div class="hero-text"><div class="eyebrow light"><span class="little-line"></span>${t('heroTag')}</div><h1>${t('headline')}</h1><p>${t('intro')}</p><button class="button button-gold" data-go="check">${t('start')} <span>↗</span></button></div>${farmGallery()}</section>
   <section class="metrics" aria-label="Farm totals"><div class="metric"><span>${t('accepted')}</span><strong>${totalLitres(state.deliveries,'accepted').toFixed(1)} <small>L</small></strong><span class="metric-mark green">${icon('accepted')}</span></div><div class="metric"><span>${t('rejected')}</span><strong>${totalLitres(state.deliveries,'rejected').toFixed(1)} <small>L</small></strong><span class="metric-mark rust">${icon('rejected')}</span></div><div class="metric"><span>${t('herd')}</span><strong>${state.animals.length}</strong><span class="metric-mark leaf">${icon('animals')}</span></div><div class="metric"><span>${t('held')}</span><strong>${held}</strong><span class="metric-mark amber">${icon('alert')}</span></div></section>
   ${collectionOverview()}
   <section class="panel recent-panel"><div class="section-heading"><div><span class="eyebrow">${t('historyLabel')}</span><h2>${t('recent')}</h2></div><button class="text-button" data-go="deliveries">${t('all')} ↗</button></div>${deliveryRows([...state.deliveries].reverse().slice(0,4))}</section>`, t('home'));
@@ -237,7 +263,7 @@ function render({savedForm=null,clearDrafts=false,clearRestore=false}={}) {
     if (previous?.id !== savedForm) drafts.capture(previous);
     if (savedForm) drafts.clear(savedForm);
   }
-  ({home,profile:farmProfile,animals,treatments,check:checks,deliveries,data:dataPrivacy})[view]();
+  ({home,install:installGuide,profile:farmProfile,animals,treatments,check:checks,deliveries,data:dataPrivacy})[view]();
   const form = entryForm();
   if (form) {
     drafts.restore(form);
@@ -249,6 +275,7 @@ function render({savedForm=null,clearDrafts=false,clearRestore=false}={}) {
     // Restore the rejected-result constraint as well as the field values.
     if (form.id === 'delivery-form') form.elements.reason.required = form.elements.status.value === 'rejected';
   }
+  updateInstallUI();
 }
 function toast(message) { const box=$('#toast'); box.textContent=message; box.classList.add('show'); clearTimeout(toast.timer); toast.timer=setTimeout(()=>box.classList.remove('show'),3500); }
 function pauseStorage() { storageIssue=true; cancelPendingRestore(); render(); }
@@ -261,7 +288,12 @@ function persist(change, renderOptions={}, expectedRaw=savedRaw) {
   } catch(error) { if(error instanceof StorageConflictError) pauseStorage(); toast(t('saveFailed')); return false; }
 }
 
-document.addEventListener('click', event => {
+document.addEventListener('click', async event => {
+  if(event.target.closest('#install-now')) {
+    const result=await installation.requestInstall();
+    const status=$('#install-live-status');
+    if(status && !installation.state().installed) status.textContent=t(({accepted:'installAccepted',dismissed:'installDismissed',error:'installError',unavailable:'installUnavailable',busy:'installBusy'})[result]);
+  }
   const go=event.target.closest('[data-view],[data-go]');
   if (go) { view=go.dataset.view||go.dataset.go; render(); window.scrollTo(0,0); focusView(); }
   if (event.target.closest('#discard-draft') && confirm(t(entryForm().id==='profile-form'?'profileDiscardConfirm':'discardConfirm'))) {
@@ -404,8 +436,10 @@ document.addEventListener('change', async event => {
 window.addEventListener('storage', event => {
   if(event.key===STORAGE_KEY || event.key===null) { pauseStorage(); }
 });
+const installation=createInstallController({onChange:updateInstallUI});
 render();
-if ('serviceWorker'  in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').then(() => navigator.serviceWorker.ready).then(() => { offlineReady=true; $('#offline-status').textContent=t('offline'); }).catch(()=>{});
+if ('serviceWorker'  in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').then(() => navigator.serviceWorker.ready).then(() => { offlineReady=true; $('#offline-status').textContent=t('offline'); updateInstallUI(); }).catch(()=>{});
+
 
 
 

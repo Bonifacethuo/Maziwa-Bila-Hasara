@@ -77,6 +77,30 @@ body{background:var(--oat)}
 }
 
 
+@supports(min-height:100svh){.app-shell{min-height:100svh}}
+@media(min-width:601px){.sidebar{overflow-y:auto}}
+
+/* Home Screen installation: the same farm identity on Android and iPhone. */
+.sidebar-install{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:12px;margin:12px 0 18px;border:1px solid #779575;border-radius:9px;background:#214f3c;color:#f7f4e7;text-align:left;font:inherit;font-size:12px;line-height:1.5;cursor:pointer}.sidebar-install .ui-icon{flex:none;width:21px;height:21px}.sidebar-install:hover{background:#315f49}
+.privacy-link{color:#315d40;text-underline-offset:3px;min-height:44px;display:inline-flex;align-items:center}
+.install-card{display:flex;align-items:center;gap:17px;padding:22px 24px;margin:0 0 22px;border:1px solid #d9c79e;border-radius:12px;background:#fffaf0}.install-card>img{border-radius:13px;flex:none}.install-card>div{flex:1;min-width:0}.install-card h2{font-family:Georgia,serif;font-size:25px;font-weight:400;color:#204b35;margin:7px 0}.install-card p{font-size:12px;line-height:1.7;color:#5c6b50;margin:0}.install-card .button{min-height:44px;gap:10px;white-space:normal;max-width:38%;font-size:12px;flex:none}.install-card .ui-icon{width:18px;height:18px;flex:none}
+.install-intro{display:flex;align-items:flex-start;gap:23px;margin-bottom:22px}.install-intro>img{border-radius:19px;flex:none}.install-intro>div{min-width:0;flex:1}.install-intro h2{line-height:1.35}.install-intro p,.install-backup p{font-size:13px;line-height:1.8;color:#526b51}.install-intro #install-cache-status{font-size:12px;color:#486d42}.install-native[hidden]{display:none}.install-native{min-height:44px;white-space:normal}.install-platforms{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}.install-platform{min-width:0}.install-platform>.circle-icon{margin-bottom:17px}.install-platform h2{line-height:1.35}.install-platform ol{padding-left:23px;margin:19px 0 0}.install-platform li{font-size:13px;line-height:1.85;color:#456046;padding:0 0 15px 6px}.install-platform li::marker{color:#7c632e;font-weight:700}.install-backup{margin-top:22px;border-top:3px solid #b58b44}.install-backup .button{min-height:44px;gap:10px;white-space:normal}.install-backup .ui-icon{width:18px;height:18px}.install-backup a{color:#315d40;text-underline-offset:3px;min-height:44px;display:inline-flex;align-items:center}.install-intro #install-live-status:empty{display:none}
+.privacy-page{max-width:800px;margin:0 auto;padding:40px 24px;color:#23452e;line-height:1.85}.privacy-page h1,.privacy-page h2{font-family:Georgia,serif;font-weight:400;color:#163f32}.privacy-page h1{font-size:38px;line-height:1.2}.privacy-page h2{font-size:25px;margin-top:32px}.privacy-page a{color:#245e3d;text-underline-offset:4px}.privacy-page header a,.privacy-page footer a{min-height:44px;display:inline-flex;align-items:center}.privacy-page .privacy-sw{border-top:1px solid #cbd8c4;margin-top:35px;padding-top:20px}.privacy-page p,.privacy-page li{font-size:15px}.privacy-page .eyebrow{color:#52664b}
+/* Space for notches and the home indicator; never lock orientation or disable zoom. */
+@supports(padding:env(safe-area-inset-top)){
+  .app-shell{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+  .page-footer{padding-bottom:max(20px,env(safe-area-inset-bottom))}
+  .toast{bottom:max(16px,calc(env(safe-area-inset-bottom) + 12px))}
+}
+@media(min-width:601px) and (max-width:900px){.sidebar-install{justify-content:center;padding:10px}.sidebar-install span{display:none}}
+@media(max-width:600px){
+  .sidebar-bottom .sidebar-install{display:none}.install-card{flex-wrap:wrap;padding:19px;gap:13px;margin-bottom:18px}.install-card>img{width:44px;height:44px;border-radius:11px}.install-card h2{font-size:23px}.install-card .eyebrow{font-size:9px;letter-spacing:1px}.install-card .button{width:100%;max-width:none;justify-content:space-between}.install-platforms{grid-template-columns:1fr;gap:17px}.install-intro{gap:15px;flex-wrap:wrap;margin-bottom:18px}.install-intro>img{width:58px;height:58px;border-radius:14px}.install-intro>div{flex-basis:100%}.install-intro h2{font-size:25px}.install-backup{margin-top:18px}.install-platform h2{font-size:24px}.privacy-page{padding:27px 20px}.privacy-page h1{font-size:32px}.page-footer{flex-wrap:wrap;gap:8px 15px}
+  @supports(padding:env(safe-area-inset-top)){
+    .sidebar{padding-top:max(16px,env(safe-area-inset-top))}
+    .page-footer{padding-bottom:max(17px,env(safe-area-inset-bottom))}
+  }
+}
+
 /* Review actual saved records and staged backups before replacing data. */
 .device-overview{margin-bottom:22px}.device-overview h2{margin-top:9px}.device-counts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:20px 0 0}
 .device-counts>div{min-width:0;border:1px solid #dce5d5;border-radius:9px;padding:14px;background:#f3f6ee}.device-counts dt{display:flex;align-items:flex-start;gap:7px;font-size:11px;color:#526b50;line-height:1.5}.device-counts dt .ui-icon{width:18px;height:18px;flex:none}.device-counts dd{font-family:Georgia,serif;font-size:27px;line-height:1.4;color:#163f32;margin:12px 0 0}.device-counts>div:first-child dd{font-size:22px}
@@ -128,6 +152,7 @@ body{background:var(--oat)}
 .filtered-totals>div{padding:14px;border:1px solid #e1e7dd;background:#f3f6ef;border-radius:9px}.filtered-totals>div:last-child{background:#fcf1e9}
 .filtered-totals dt{font-size:11px;line-height:1.5;color:#526b52}.filtered-totals dd{font-family:Georgia,serif;font-size:25px;color:#173e32;margin:9px 0 0}
 @media(max-width:600px){.filter-date-pair{grid-template-columns:1fr;gap:0}.delivery-filters{padding:15px}.filter-buttons .button{font-size:11px}.filtered-totals>div{padding:11px}.filtered-totals dd{font-size:23px}}
+
 
 
 
