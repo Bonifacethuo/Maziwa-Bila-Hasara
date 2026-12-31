@@ -1,4 +1,4 @@
-import {assertSnapshot,parseBackup,hasProfile} from './domain.js?v=12';
+import {assertSnapshot,parseBackup,hasProfile} from './domain.js?v=13';
 
 export function recordCounts(state) {
   const counts=Object.fromEntries(['animals','treatments','checks','deliveries'].map(key=>[key,state[key].length]));

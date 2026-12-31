@@ -51,7 +51,7 @@ Website installation does not require an App Store or Google Play account. This 
 
 Forest-green navigation, cream surfaces, warm-gold actions and consistent line icons carry across the dashboard, forms and installation screens. Phone layouts preserve zoom, use comfortable touch controls and allow space for screen edges and the home indicator.
 
-The three-slide farming gallery has manual controls and pause/play. It pauses on hover, focus and hidden tabs, and respects reduced motion. The authentic Kenyan photograph and two visibly labelled AI-created youth-farming illustrations are self-hosted; [image credits and licences](assets/README.md) are separate from the MIT code licence.
+The three-slide farming gallery uses real, licensed Kenyan dairy photographs, with photographer and licence links on every slide. It advances gently every eight seconds and offers manual controls and pause/play. Hover, focus, hidden tabs and reduced-motion preferences suspend rotation. Responsive WebP sizes are self-hosted and cached for offline use; [image credits and licences](assets/README.md) are separate from the MIT code licence. A bilingual “Happy and blessed 2027” welcome and small decorative Christmas tree appear from 24 December 2026 through January 2027, using Kenya’s date; the usual welcome returns automatically on 1 February.
 
 ## Run and verify locally
 
@@ -72,6 +72,7 @@ node --check app.js
 node --check domain.js
 node --check backup.js
 node --check carousel.js
+node --check gallery.js
 node --check accessibility.js
 node --check drafts.js
 node --check install.js
