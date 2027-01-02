@@ -47,3 +47,32 @@ test('date window crosses leap days and invalid summary dates fail',()=>{
   assert.equal(collectionSummary(emptyState(),'2024-03-02').from,'2024-02-25');
   assert.throws(()=>collectionSummary(emptyState(),'2026-02-30'));
 });
+
+test('latest preparation check uses instants, not timestamp text from restored backups',()=>{
+  const state=emptyState();state.animals=[animal];
+  state.checks=[
+    {date:'2027-01-02',createdAt:'2027-01-02T10:00:00Z',flagged:true},
+    {date:'2027-01-02',createdAt:'2027-01-02T12:00:00+03:00',flagged:false}
+  ];
+  const before=JSON.stringify(state);
+  assert.equal(collectionSummary(state,'2027-01-02').checkStatus,'followup');
+  assert.equal(collectionSummary(state,'2027-01-02').action,'check');
+  assert.equal(JSON.stringify(state),before);
+  state.checks=[
+    {date:'2027-01-02',createdAt:'2027-01-02T08:00:00-03:00',flagged:false},
+    {date:'2027-01-02',createdAt:'2027-01-02T10:00:00Z',flagged:true}
+  ];
+  assert.equal(collectionSummary(state,'2027-01-02').checkStatus,'recorded');
+  assert.equal(collectionSummary(state,'2027-01-02').action,'deliveries');
+});
+
+test('checks at the same instant retain the existing last-record tie rule',()=>{
+  const state=emptyState();state.animals=[animal];
+  state.checks=[
+    {date:'2027-01-02',createdAt:'2027-01-02T10:00:00Z',flagged:true},
+    {date:'2027-01-02',createdAt:'2027-01-02T13:00:00+03:00',flagged:false}
+  ];
+  assert.equal(collectionSummary(state,'2027-01-02').checkStatus,'recorded');
+  state.checks.reverse();
+  assert.equal(collectionSummary(state,'2027-01-02').checkStatus,'followup');
+});

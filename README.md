@@ -30,7 +30,7 @@ The app does not test milk, prescribe treatment, calculate withdrawal periods or
 | Treatment log | Record provider, medicine, exact instructions and optional vet-supplied hold-through date |
 | Before collection | Complete a three-question preparation check with follow-up reminders |
 | Milk deliveries | Record accepted/rejected litres and the collector's reason; filter history by dates/result |
-| Daily overview | See today's next action and seven-day rejected-litre reasons derived only from saved records |
+| Daily overview | See today's next action, seven-day rejected-litre reasons and recent deliveries ordered by actual collection date, derived only from saved records |
 | Unfinished work | Resume entries after changing views or language while the page remains open |
 | Data management | Review saved counts; validate, preview and confirm a JSON restore; export five CSV files |
 | Phone installation | Android browser installation, iPhone Safari guidance, mobile icons and offline app files |

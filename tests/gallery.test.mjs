@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import {FARM_PHOTOS,isNewYearSeason} from '../gallery.js';
+import {filterDeliveries} from '../domain.js';
 
 test('2027 greeting starts and retires on Kenya dates regardless of visitor offset',()=>{
   for(const input of ['2026-12-23T20:59:59Z','2027-01-31T21:00:00Z','2027-12-31T12:00:00Z','2028-01-01T12:00:00Z'])assert.equal(isNewYearSeason(new Date(input)),false,input);
@@ -47,7 +48,7 @@ test('homepage renders translated wishes, full-photo alternatives and credits wi
     const state={animals:[],treatments:[],deliveries:[]};const before=JSON.stringify(state);
     let html='',mounted=0;
     const context=vm.createContext({language,farmImages:FARM_PHOTOS,state,farmSlide:0,carouselPaused:false,
-      Intl,Date,isNewYearSeason:()=>seasonal,animalStatus(){throw new Error('No animals');},
+      Intl,Date,filterDeliveries,isNewYearSeason:()=>seasonal,animalStatus(){throw new Error('No animals');},
       totalLitres:()=>0,todayLocal:()=>'2026-12-31',icon:()=>'',profileOverview:()=>'',
       unfinishedEntries:()=>'',installCard:()=>'',collectionOverview:()=>'',deliveryRows:()=>'',
       $:()=>({}),mountCarousel:()=>{mounted++;return()=>{};},layout:content=>{html=content;}

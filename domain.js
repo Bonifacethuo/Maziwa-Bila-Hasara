@@ -133,7 +133,8 @@ export function collectionSummary(state, day = todayLocal()) {
   const recent = state.deliveries.filter(row => row.date >= from && row.date <= day);
   const today = state.deliveries.filter(row => row.date === day);
   const checks = state.checks.filter(row => row.date === day);
-  const check = checks.reduce((latest,row) => !latest || row.createdAt >= latest.createdAt ? row : latest,null);
+  // Restored ISO timestamps may carry different offsets. Compare actual instants.
+  const check = checks.reduce((latest,row) => !latest || Date.parse(row.createdAt) >= Date.parse(latest.createdAt) ? row : latest,null);
   // Future-dated treatment entries cannot affect today's reminders.
   const treatments = state.treatments.filter(row => row.date <= day);
   const reminders = state.animals.filter(animal => ['hold','ask'].includes(animalStatus(animal.id,treatments,day))).length;
